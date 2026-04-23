@@ -70,24 +70,43 @@ Termos específicos só aparecem quando o usuário está trabalhando numa peça 
 
 ---
 
-## Estrutura esperada do repositório
-
-Ainda não decidida — a arquitetura técnica é uma das decisões em aberto (§9 do spec). Quando o plano de implementação definir, vai aparecer aqui.
-
-Sugestão inicial de pastas (a ser refinada pelo plano):
+## Estrutura do repositório
 
 ```
 /
-├── README.md                    este arquivo
+├── README.md                       este arquivo
+├── Makefile                        atalhos (make install, make dev-api, etc)
+├── package.json                    raiz de npm workspaces
+├── .github/workflows/ci.yml        lint + typecheck + testes em PR
 ├── docs/
-│   ├── specs/                   spec do MVP e futuras evoluções
-│   ├── plans/                   planos de implementação gerados pela skill writing-plans
-│   └── decisions/               registro de decisões arquiteturais (ADRs)
-├── src/                         código do produto
-├── config/
-│   └── areas/
-│       └── trabalhista/         configuração da área trabalhista (prompts, tipos de peça, etc)
-└── tests/                       testes automatizados
+│   ├── specs/                      spec do MVP (v2 aprovado)
+│   ├── plans/                      plano de implementação (v1 aprovado)
+│   └── decisions/                  ADRs (ainda vazio)
+├── apps/
+│   ├── api/                        backend FastAPI + loader de AreaConfig
+│   └── web/                        frontend Next.js 15 (App Router)
+└── config/
+    └── areas/
+        └── trabalhista/
+            ├── area.yaml           metadados, partes, tribunais, modelos
+            └── piece_types/        um arquivo por tipo de peça
+```
+
+Regra de ouro: qualquer lógica específica de trabalhista vive em `config/areas/trabalhista/`. Código em `apps/` nunca contém literais como "CLT", "TST", "Reclamante" — eles só podem vir da config.
+
+## Comandos essenciais
+
+Pré-requisitos: Python 3.12+, Node 22+, npm 10+.
+
+```bash
+make install        # instala backend (venv em apps/api/.venv) e frontend
+make test           # roda pytest no backend + typecheck no frontend (CI faz o mesmo)
+make lint           # ruff na api + eslint no web
+make typecheck      # mypy strict na api + tsc --noEmit no web
+
+# desenvolvimento em dois terminais:
+make dev-api        # uvicorn :8000, rota /health
+make dev-web        # next dev :3000, rota /api/health
 ```
 
 ---

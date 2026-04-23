@@ -1,0 +1,119 @@
+from pathlib import Path
+
+import pytest
+
+from iajuridica_api.area_config import (
+    AreaConfig,
+    AreaConfigError,
+    ThesisComponent,
+    load_area,
+    load_area_by_slug,
+)
+
+
+def test_carrega_trabalhista_real(real_areas_root: Path) -> None:
+    """Critério de aceitação da Fase 0: carregar trabalhista sem erro."""
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    assert isinstance(cfg, AreaConfig)
+    assert cfg.slug == "trabalhista"
+    assert cfg.locale == "pt-BR"
+    assert any(p.id == "autor" for p in cfg.parties)
+    assert any(p.id == "reu" for p in cfg.parties)
+
+
+def test_trabalhista_tem_peticao_inicial(real_areas_root: Path) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    assert "peticao_inicial" in cfg.piece_types
+    pi = cfg.piece_types["peticao_inicial"]
+
+    # Os princípios da Fase 2 dependem disto: 'Do Direito' recebe fragmento e
+    # 'Dos Pedidos' recebe pedido — é assim que o motor sabe onde injetar cada
+    # componente de uma tese. Se alguém quebrar essa invariante por engano, o
+    # teste apita.
+    parts_by_id = {p.id: p for p in pi.fixed_parts}
+    assert parts_by_id["do_direito"].thesis_component == ThesisComponent.FRAGMENTO_ARGUMENTATIVO
+    assert parts_by_id["dos_pedidos"].thesis_component == ThesisComponent.PEDIDO
+    for part_id in ("cabecalho", "qualificacao", "dos_fatos", "valor_da_causa", "provas", "fecho"):
+        assert parts_by_id[part_id].receives_theses is False
+
+
+def test_falha_com_mensagem_clara_quando_area_nao_existe(tmp_path: Path) -> None:
+    with pytest.raises(AreaConfigError, match="não encontrado"):
+        load_area(tmp_path / "inexistente")
+
+
+def test_falha_com_mensagem_clara_quando_area_yaml_ausente(tmp_path: Path) -> None:
+    (tmp_path / "trabalhista").mkdir()
+    with pytest.raises(AreaConfigError, match="area.yaml"):
+        load_area(tmp_path / "trabalhista")
+
+
+def test_falha_com_mensagem_clara_quando_area_yaml_invalido(tmp_path: Path) -> None:
+    area_dir = tmp_path / "trabalhista"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(": isto não é yaml válido", encoding="utf-8")
+    with pytest.raises(AreaConfigError, match="YAML inválido"):
+        load_area(area_dir)
+
+
+def test_falha_quando_campo_obrigatorio_ausente(tmp_path: Path) -> None:
+    area_dir = tmp_path / "trabalhista"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(
+        # falta 'courts', 'generation', 'locale' etc.
+        "id: trabalhista\nname: Trabalhista\nslug: trabalhista\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(AreaConfigError, match="area.yaml inválido"):
+        load_area(area_dir)
+
+
+def test_falha_quando_piece_type_duplicado(tmp_path: Path) -> None:
+    area_dir = tmp_path / "trabalhista"
+    (area_dir / "piece_types").mkdir(parents=True)
+    (area_dir / "area.yaml").write_text(
+        _area_yaml_minimo(),
+        encoding="utf-8",
+    )
+    for name in ("a.yaml", "b.yaml"):
+        (area_dir / "piece_types" / name).write_text(_piece_type_yaml_minimo("x"), encoding="utf-8")
+    with pytest.raises(AreaConfigError, match="duplicado"):
+        load_area(area_dir)
+
+
+def test_falha_quando_piece_types_embutido_em_area_yaml(tmp_path: Path) -> None:
+    area_dir = tmp_path / "trabalhista"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(
+        _area_yaml_minimo() + "\npiece_types: {}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(AreaConfigError, match="piece_types"):
+        load_area(area_dir)
+
+
+def _area_yaml_minimo() -> str:
+    return (
+        "id: trabalhista\n"
+        "name: Trabalhista\n"
+        "slug: trabalhista\n"
+        "locale: pt-BR\n"
+        "parties:\n"
+        "  - { id: autor, label_singular: A, label_plural: As }\n"
+        "courts:\n"
+        "  hierarchy: [Vara]\n"
+        "generation:\n"
+        "  default_compose_model: x\n"
+        "  default_retrieval_model: y\n"
+        "  extraction_model: z\n"
+    )
+
+
+def _piece_type_yaml_minimo(piece_type_id: str) -> str:
+    return (
+        f"id: {piece_type_id}\n"
+        "label: X\n"
+        "accepted_inputs: []\n"
+        "fixed_parts:\n"
+        "  - { id: cabecalho, label: Cabeçalho, receives_theses: false }\n"
+    )

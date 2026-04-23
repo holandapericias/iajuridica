@@ -1,0 +1,37 @@
+# Configuração da área "trabalhista".
+#
+# Esta é a ÚNICA casa de lógica trabalhista no projeto. Qualquer regra
+# específica de trabalhista (nomes de partes, hierarquia de tribunais,
+# modelos preferidos) vive aqui ou nos arquivos em piece_types/ e prompts/.
+#
+# O código do motor genérico nunca deve conter literais como "reclamante",
+# "CLT" ou "TST" — eles só podem vir desta configuração.
+
+id: trabalhista
+name: Trabalhista
+slug: trabalhista
+locale: pt-BR
+
+parties:
+  - id: autor
+    label_singular: Reclamante
+    label_plural: Reclamantes
+  - id: reu
+    label_singular: Reclamada
+    label_plural: Reclamadas
+
+courts:
+  hierarchy:
+    - Vara do Trabalho
+    - TRT
+    - TST
+    - STF
+
+generation:
+  default_compose_model: claude-opus
+  default_retrieval_model: claude-sonnet
+  extraction_model: claude-sonnet
+
+retrieval:
+  style_examples_per_thesis: 3
+  top_k_theses: 20

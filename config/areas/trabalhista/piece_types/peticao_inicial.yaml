@@ -1,0 +1,50 @@
+# Petição inicial — configuração estrutural.
+#
+# Define as partes fixas da peça na ordem em que aparecem no documento final,
+# quais dessas partes "recebem" teses (fragmento argumentativo e pedido),
+# e quais insumos o modo Sugerido/Automático aceita.
+#
+# Adicionar uma nova parte é editar este arquivo — não é mudar código.
+
+id: peticao_inicial
+label: Petição inicial
+
+accepted_inputs:
+  - audio
+  - texto_livre
+  - documentos_caso
+
+fixed_parts:
+  - id: cabecalho
+    label: Cabeçalho
+    receives_theses: false
+
+  - id: qualificacao
+    label: Qualificação das partes
+    receives_theses: false
+
+  - id: dos_fatos
+    label: Dos fatos
+    receives_theses: false
+
+  - id: do_direito
+    label: Do direito
+    receives_theses: true
+    thesis_component: fragmento_argumentativo
+
+  - id: dos_pedidos
+    label: Dos pedidos
+    receives_theses: true
+    thesis_component: pedido
+
+  - id: valor_da_causa
+    label: Valor da causa
+    receives_theses: false
+
+  - id: provas
+    label: Das provas
+    receives_theses: false
+
+  - id: fecho
+    label: Fecho
+    receives_theses: false
