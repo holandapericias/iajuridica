@@ -17,6 +17,7 @@ tem_jurisprudencia: true
 sumulas_citadas:
   - Súmula 380 TST
   - Súmula 381 TST
+qualidade_redacional: bom
 ---
 
 ROBERTO CAMILO MOURA

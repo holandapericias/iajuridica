@@ -21,11 +21,11 @@ tem_jurisprudencia: true
 sumulas_citadas:
   - Súmula 364 TST
   - Súmula 132 TST
-  - Súmula 437 TST
   - Súmula 85 TST
   - Súmula 146 TST
   - Súmula 200 TST
   - Súmula 381 TST
+qualidade_redacional: bom
 ---
 
 ```

@@ -22,8 +22,9 @@ tem_jurisprudencia: true
 sumulas_citadas:
   - Súmula 364 TST
   - Súmula 85 TST
-  - Súmula 437 TST
+  - Súmula 437 TST (parcialmente superada pela Reforma Trabalhista)
   - OJ 415 SDI-1 TST
+qualidade_redacional: bom
 peca_relacionada: "002"
 ---
 

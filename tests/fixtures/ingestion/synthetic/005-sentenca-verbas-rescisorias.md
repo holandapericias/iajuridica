@@ -22,6 +22,7 @@ sumulas_citadas:
   - Súmula 388 TST
   - Súmula 200 TST
   - Súmula 381 TST
+qualidade_redacional: bom
 peca_relacionada: "001"
 ---
 

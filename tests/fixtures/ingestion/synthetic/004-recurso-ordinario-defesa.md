@@ -23,6 +23,7 @@ sumulas_citadas:
   - Súmula 85 TST
   - Súmula 132 TST
   - Tema 1046 STF
+qualidade_redacional: bom
 peca_relacionada: "003"
 ---
 
