@@ -1,9 +1,11 @@
 <!--
-Placeholders:
-  <<pares>> JSON com os pares candidatos a serem julgados, cada par contendo
-            o título e os fundamentos de cada lado (ex.:
-            {"pares": [{"par": 1, "a": {"titulo": "...", "fundamentos": [...]},
-            "b": {"titulo": "...", "fundamentos": [...]}}]}).
+Placeholders esperados (os tokens aparecem no corpo do prompt entre marcas
+duplas de menor/maior; este comentário cita só os nomes, sem delimitadores,
+porque o render substitui toda ocorrência do token no template inteiro):
+  pares -> JSON com os pares candidatos a serem julgados, cada par contendo
+           o título e os fundamentos de cada lado (ex.:
+           {"pares": [{"par": 1, "a": {"titulo": "...", "fundamentos": [...]},
+           "b": {"titulo": "...", "fundamentos": [...]}}]}).
 -->
 
 # Papel

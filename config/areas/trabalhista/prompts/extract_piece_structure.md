@@ -1,9 +1,11 @@
 <!--
-Placeholders:
-  <<partes_fixas>> lista das partes fixas esperadas para o tipo de peça já
-                   classificado, uma linha por parte, no formato "id: label"
-                   (ex.: "do_direito: Do direito").
-  <<texto>>        o texto completo da peça, do início ao fim.
+Placeholders esperados (os tokens aparecem no corpo do prompt entre marcas
+duplas de menor/maior; este comentário cita só os nomes, sem delimitadores,
+porque o render substitui toda ocorrência do token no template inteiro):
+  partes_fixas -> lista das partes fixas esperadas para o tipo de peça já
+                  classificado, uma linha por parte, no formato "id: label"
+                  (ex.: "do_direito: Do direito").
+  texto        -> o texto completo da peça, do início ao fim.
 -->
 
 # Papel

@@ -1,9 +1,11 @@
 <!--
-Placeholders:
-  <<rotulo_da_parte>>  o rótulo legível da parte fixa sendo processada
-                       (ex.: "Do direito", "Preliminares", "Do mérito").
-  <<texto_da_parte>>   o texto daquela parte fixa (apenas o trecho
-                       correspondente, não a peça inteira).
+Placeholders esperados (os tokens aparecem no corpo do prompt entre marcas
+duplas de menor/maior; este comentário cita só os nomes, sem delimitadores,
+porque o render substitui toda ocorrência do token no template inteiro):
+  rotulo_da_parte -> o rótulo legível da parte fixa sendo processada
+                     (ex.: "Do direito", "Preliminares", "Do mérito").
+  texto_da_parte  -> o texto daquela parte fixa (apenas o trecho
+                     correspondente, não a peça inteira).
 -->
 
 # Papel

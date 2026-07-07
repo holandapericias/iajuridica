@@ -348,6 +348,25 @@ def test_prompt_real_contem_seus_placeholders_esperados(
         assert placeholder in conteudo, f"{prompt_nome} não contém {placeholder}"
 
 
+@pytest.mark.parametrize("prompt_nome", sorted(PLACEHOLDERS_POR_PROMPT))
+def test_prompt_real_contem_cada_placeholder_exatamente_uma_vez(
+    real_areas_root: Path, prompt_nome: str
+) -> None:
+    """
+    O render_prompt (interfaces.md) faz replace simples sobre o template
+    inteiro. Um token repetido (ex.: citado num comentário de documentação)
+    duplicaria o texto da peça na chamada ao LLM, inflando custo e contexto.
+    Este teste pina a convenção: cada token aparece exatamente uma vez.
+    """
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    conteudo = cfg.prompts[prompt_nome]
+    for placeholder in PLACEHOLDERS_POR_PROMPT[prompt_nome]:
+        ocorrencias = conteudo.count(placeholder)
+        assert ocorrencias == 1, (
+            f"{prompt_nome} contém {placeholder} {ocorrencias} vezes (esperado: 1)"
+        )
+
+
 def _area_yaml_minimo() -> str:
     return (
         "id: trabalhista\n"

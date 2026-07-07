@@ -1,8 +1,10 @@
 <!--
-Placeholders:
-  <<tipos_de_peca>>   lista de tipos de peça possíveis, uma linha por tipo, no
-                      formato "id: label" (ex.: "peticao_inicial: Petição inicial").
-  <<inicio_do_texto>> os primeiros parágrafos do texto da peça a classificar.
+Placeholders esperados (os tokens aparecem no corpo do prompt entre marcas
+duplas de menor/maior; este comentário cita só os nomes, sem delimitadores,
+porque o render substitui toda ocorrência do token no template inteiro):
+  tipos_de_peca   -> lista de tipos de peça possíveis, uma linha por tipo, no
+                     formato "id: label" (ex.: "peticao_inicial: Petição inicial").
+  inicio_do_texto -> os primeiros parágrafos do texto da peça a classificar.
 -->
 
 # Papel
@@ -36,9 +38,9 @@ Não inclua nenhum texto antes ou depois do JSON. Não inclua comentários.
 O valor de "piece_type_id" deve ser exatamente um dos ids listados em
 "Tipos de peça possíveis" acima, sem nenhuma variação de grafia.
 
-Exemplo (com ids ilustrativos, não use estes ids se não estiverem na lista
-fornecida acima):
+Exemplo (com ids fictícios, apenas para ilustrar o formato; use sempre um id
+da lista fornecida acima):
 
 ```json
-{"piece_type_id": "peticao_inicial"}
+{"piece_type_id": "tipo_exemplo_a"}
 ```
