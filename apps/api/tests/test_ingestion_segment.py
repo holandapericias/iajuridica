@@ -133,8 +133,44 @@ def test_segment_piece_marcador_inventado_levanta_ingestion_error_nomeando_marca
         }
     )
 
-    with pytest.raises(IngestionError, match="MARCADOR_INEXISTENTE"):
+    with pytest.raises(IngestionError, match="MARCADOR_INEXISTENTE") as exc_info:
         segment_piece(texto, piece_type, area, fake)
+    # Caso distinto de "resposta fora de ordem": aqui o marcador não existe em
+    # lugar nenhum do texto, e a mensagem diz isso.
+    assert "inventado" in str(exc_info.value)
+
+
+def test_segment_piece_resposta_fora_de_ordem_levanta_ingestion_error_com_posicao() -> None:
+    # O texto tem MARCADOR A antes de MARCADOR B, mas o LLM devolve os itens
+    # na ordem invertida. A busca só pra frente não encontra MARCADOR A depois
+    # do início de MARCADOR B: erro alto, com mensagem que aponta a posição da
+    # busca e a causa provável (resposta fora de ordem), não "marcador
+    # inventado" (o marcador EXISTE no texto, só que antes do segmento
+    # anterior).
+    piece_type = _piece_type("parte_1", "parte_2")
+    area = _area_sintetica(piece_type=piece_type)
+
+    texto = "MARCADOR A\nconteudo da parte a\nMARCADOR B\nconteudo da parte b"
+
+    fake = FakeProvider(
+        {
+            "Partes fixas:": (
+                '{"segmentos": ['
+                '{"fixed_part_id": "parte_2", "marcador": "MARCADOR B"}, '
+                '{"fixed_part_id": "parte_1", "marcador": "MARCADOR A"}'
+                "]}"
+            )
+        }
+    )
+
+    with pytest.raises(IngestionError, match="MARCADOR A") as exc_info:
+        segment_piece(texto, piece_type, area, fake)
+    mensagem = str(exc_info.value)
+    assert "posição" in mensagem
+    assert "fora de ordem" in mensagem
+    # O caso "marcador inventado" (ausente do texto inteiro) tem mensagem
+    # própria, que não deve aparecer aqui.
+    assert "inventado" not in mensagem
 
 
 def test_segment_piece_fixed_part_id_desconhecido_levanta_ingestion_error() -> None:
@@ -273,3 +309,75 @@ def test_segment_piece_prompt_partes_fixas_em_ordem_declarada() -> None:
     posicao_m = recorder.last_prompt.index("parte_m:")
     # Ordem declarada (z, a, m), não alfabética: prova que não há sort.
     assert posicao_z < posicao_a < posicao_m
+
+
+def test_segment_piece_usa_modelo_de_extracao_da_area_e_temperatura_zero() -> None:
+    piece_type = _piece_type("parte_1")
+    area = _area_sintetica(piece_type=piece_type)
+
+    class _ProviderQueVerificaModelo:
+        def complete(
+            self,
+            *,
+            prompt: str,
+            model_alias: str,
+            max_tokens: int = 4096,
+            temperature: float = 0.0,
+        ) -> LLMResponse:
+            assert model_alias == "modelo-extracao"
+            assert temperature == 0.0
+            return LLMResponse(text='{"segmentos": []}', input_tokens=0, output_tokens=0)
+
+    segment_piece("texto qualquer", piece_type, area, _ProviderQueVerificaModelo())
+
+
+# ---------- segment_piece: respostas malformadas ----------
+
+
+def test_segment_piece_json_malformado_levanta_ingestion_error_encadeado() -> None:
+    piece_type = _piece_type("parte_1")
+    area = _area_sintetica(piece_type=piece_type)
+    fake = FakeProvider({"Partes fixas:": "isto não é json de jeito nenhum"})
+
+    with pytest.raises(IngestionError) as exc_info:
+        segment_piece("texto qualquer", piece_type, area, fake)
+    assert exc_info.value.__cause__ is not None
+
+
+def test_segment_piece_falta_chave_segmentos_levanta_ingestion_error() -> None:
+    piece_type = _piece_type("parte_1")
+    area = _area_sintetica(piece_type=piece_type)
+    fake = FakeProvider({"Partes fixas:": '{"outra_chave": []}'})
+
+    with pytest.raises(IngestionError, match="segmentos"):
+        segment_piece("texto qualquer", piece_type, area, fake)
+
+
+def test_segment_piece_segmentos_nao_lista_levanta_ingestion_error() -> None:
+    piece_type = _piece_type("parte_1")
+    area = _area_sintetica(piece_type=piece_type)
+    fake = FakeProvider({"Partes fixas:": '{"segmentos": "nao sou lista"}'})
+
+    with pytest.raises(IngestionError, match="lista"):
+        segment_piece("texto qualquer", piece_type, area, fake)
+
+
+def test_segment_piece_item_malformado_levanta_ingestion_error() -> None:
+    piece_type = _piece_type("parte_1")
+    area = _area_sintetica(piece_type=piece_type)
+    # Item sem "marcador" string (marcador numérico) e item sem dict.
+    fake = FakeProvider(
+        {"Partes fixas:": '{"segmentos": [{"fixed_part_id": "parte_1", "marcador": 123}]}'}
+    )
+
+    with pytest.raises(IngestionError, match="malformado"):
+        segment_piece("texto qualquer", piece_type, area, fake)
+
+
+def test_segment_piece_item_nao_dict_levanta_ingestion_error() -> None:
+    piece_type = _piece_type("parte_1")
+    area = _area_sintetica(piece_type=piece_type)
+    fake = FakeProvider({"Partes fixas:": '{"segmentos": ["nao sou dict"]}'})
+
+    with pytest.raises(IngestionError, match="malformado"):
+        segment_piece("texto qualquer", piece_type, area, fake)

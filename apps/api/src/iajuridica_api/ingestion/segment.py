@@ -64,9 +64,12 @@ def segment_piece(
     - o `fixed_part_id` devolvido não estiver entre as partes fixas
       conhecidas de `piece_type`;
     - o mesmo `fixed_part_id` aparecer mais de uma vez na resposta;
-    - o `marcador` devolvido não for encontrado literalmente no texto (o LLM
-      inventou uma linha que não existe: falha alta e clara, nunca um
-      segmento inventado em silêncio); ou
+    - o `marcador` devolvido não for encontrado a partir da posição de busca
+      corrente, distinguindo na mensagem duas causas: o marcador não existe
+      em lugar nenhum do texto (o LLM o inventou) ou só existe antes do
+      segmento anterior (resposta fora da ordem textual, ou marcador repetido
+      que só ocorre pra trás). Falha alta e clara, nunca um segmento
+      inventado em silêncio; ou
     - a resolução produzir um segmento com início maior ou igual ao fim
       (checagem defensiva contra marcadores degenerados).
     """
@@ -141,9 +144,21 @@ def segment_piece(
 
         start = text.find(marcador, busca_a_partir_de)
         if start == -1:
+            # Distingue duas falhas com causas bem diferentes: o marcador não
+            # existe em lugar nenhum do texto (o LLM o inventou) versus o
+            # marcador existe, mas só ANTES da posição de busca (resposta fora
+            # da ordem textual, ou marcador repetido que só ocorre pra trás).
+            if text.find(marcador) == -1:
+                raise IngestionError(
+                    f"o marcador '{marcador}' devolvido pelo LLM para a parte "
+                    f"'{fixed_part_id}' não foi encontrado em nenhuma posição do texto da peça "
+                    "(marcador inventado pelo LLM)"
+                )
             raise IngestionError(
                 f"o marcador '{marcador}' devolvido pelo LLM para a parte '{fixed_part_id}' não "
-                "foi encontrado no texto da peça"
+                f"foi encontrado a partir da posição {busca_a_partir_de} do texto; ele só ocorre "
+                "antes do segmento anterior (resposta fora de ordem em relação ao texto, ou "
+                "marcador repetido que só aparece pra trás)"
             )
 
         resolvidos.append((fixed_part_id, start))
