@@ -1,7 +1,8 @@
+import re
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", min_length=1, max_length=64)]
 
@@ -9,6 +10,11 @@ Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", min_length
 class ThesisComponent(StrEnum):
     FRAGMENTO_ARGUMENTATIVO = "fragmento_argumentativo"
     PEDIDO = "pedido"
+
+
+class Authorship(StrEnum):
+    ADVOGADO = "advogado"
+    JUIZO = "juizo"
 
 
 class _Base(BaseModel):
@@ -49,6 +55,23 @@ class PieceType(_Base):
     label: str
     accepted_inputs: list[str] = Field(default_factory=list)
     fixed_parts: list[FixedPart] = Field(min_length=1)
+    authorship: Authorship = Authorship.ADVOGADO
+
+
+class JurisprudenceSource(_Base):
+    id: Slug
+    label: str
+    patterns: list[str] = Field(min_length=1)
+
+    @field_validator("patterns")
+    @classmethod
+    def _patterns_sao_regex_validas(cls, patterns: list[str]) -> list[str]:
+        for pattern in patterns:
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                raise ValueError(f"padrão de regex inválido '{pattern}': {exc}") from exc
+        return patterns
 
 
 class AreaConfig(_Base):
@@ -70,3 +93,5 @@ class AreaConfig(_Base):
     generation: GenerationConfig
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     piece_types: dict[str, PieceType] = Field(default_factory=dict)
+    jurisprudence_sources: list[JurisprudenceSource] = Field(default_factory=list)
+    prompts: dict[str, str] = Field(default_factory=dict)

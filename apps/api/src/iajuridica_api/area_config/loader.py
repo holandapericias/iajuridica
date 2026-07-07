@@ -7,7 +7,7 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from .schema import AreaConfig, PieceType
+from .schema import AreaConfig, JurisprudenceSource, PieceType
 
 
 class AreaConfigError(Exception):
@@ -27,6 +27,49 @@ def _read_yaml(path: Path) -> dict[str, Any]:
             f"YAML em {path} precisa ser um mapeamento, veio {type(data).__name__}"
         )
     return data
+
+
+def _load_prompts(prompts_dir: Path) -> dict[str, str]:
+    """
+    Lê todo `*.md` em `prompts_dir` (se o diretório existir). Chave = stem do
+    arquivo, valor = conteúdo. Prompt vazio é erro de configuração (indica
+    arquivo esquecido pela metade), não valor válido.
+    """
+    prompts: dict[str, str] = {}
+    if not prompts_dir.is_dir():
+        return prompts
+    for md_file in sorted(prompts_dir.glob("*.md")):
+        content = md_file.read_text(encoding="utf-8")
+        if not content.strip():
+            raise AreaConfigError(f"prompt vazio em {md_file}")
+        prompts[md_file.stem] = content
+    return prompts
+
+
+def _load_jurisprudence_sources(path: Path) -> list[JurisprudenceSource]:
+    """
+    Lê `jurisprudence_sources.yaml` (se existir). Formato esperado:
+
+        sources:
+          - { id: ..., label: ..., patterns: [...] }
+
+    Regex inválida em `patterns` falha aqui (via validação do Pydantic), não
+    em runtime do pipeline.
+    """
+    if not path.is_file():
+        return []
+    data = _read_yaml(path)
+    if "sources" not in data:
+        raise AreaConfigError(f"{path} precisa ter a chave 'sources'")
+    sources_data = data["sources"]
+    if not isinstance(sources_data, list):
+        raise AreaConfigError(
+            f"'sources' em {path} precisa ser uma lista, veio {type(sources_data).__name__}"
+        )
+    try:
+        return [JurisprudenceSource.model_validate(item) for item in sources_data]
+    except ValidationError as exc:
+        raise AreaConfigError(f"jurisprudence_sources.yaml inválido em {path}:\n{exc}") from exc
 
 
 def _project_root() -> Path:
@@ -77,6 +120,10 @@ def load_area(area_root: Path) -> AreaConfig:
             piece_types[pt.id] = pt
 
     area_data["piece_types"] = piece_types
+    area_data["prompts"] = _load_prompts(area_root / "prompts")
+    area_data["jurisprudence_sources"] = _load_jurisprudence_sources(
+        area_root / "jurisprudence_sources.yaml"
+    )
 
     try:
         return AreaConfig.model_validate(area_data)

@@ -5,6 +5,7 @@ import pytest
 from iajuridica_api.area_config import (
     AreaConfig,
     AreaConfigError,
+    Authorship,
     ThesisComponent,
     load_area,
     load_area_by_slug,
@@ -89,6 +90,95 @@ def test_falha_quando_piece_types_embutido_em_area_yaml(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     with pytest.raises(AreaConfigError, match="piece_types"):
+        load_area(area_dir)
+
+
+def test_piece_type_authorship_default_advogado(real_areas_root: Path) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    assert cfg.piece_types["peticao_inicial"].authorship == Authorship.ADVOGADO
+
+
+def test_piece_type_authorship_carrega_do_yaml(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    (area_dir / "piece_types").mkdir(parents=True)
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    (area_dir / "piece_types" / "a.yaml").write_text(
+        _piece_type_yaml_minimo("a") + "authorship: juizo\n", encoding="utf-8"
+    )
+    cfg = load_area(area_dir)
+    assert cfg.piece_types["a"].authorship == Authorship.JUIZO
+
+
+def test_carrega_prompts_do_diretorio(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    (area_dir / "prompts").mkdir()
+    (area_dir / "prompts" / "extract_theses.md").write_text("PROMPT", encoding="utf-8")
+    cfg = load_area(area_dir)
+    assert cfg.prompts["extract_theses"] == "PROMPT"
+
+
+def test_sem_diretorio_prompts_da_dict_vazio(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    cfg = load_area(area_dir)
+    assert cfg.prompts == {}
+
+
+def test_falha_quando_prompt_vazio(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    (area_dir / "prompts").mkdir()
+    (area_dir / "prompts" / "vazio.md").write_text("", encoding="utf-8")
+    with pytest.raises(AreaConfigError, match="vazio.md"):
+        load_area(area_dir)
+
+
+def test_carrega_jurisprudence_sources(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    (area_dir / "jurisprudence_sources.yaml").write_text(
+        "sources:\n"
+        "  - { id: sumula_tst, label: Súmula TST,"
+        " patterns: ['S[úu]mula\\s+n?\\.?[º°]?\\s*\\d+'] }\n",
+        encoding="utf-8",
+    )
+    cfg = load_area(area_dir)
+    assert cfg.jurisprudence_sources[0].id == "sumula_tst"
+
+
+def test_sem_jurisprudence_sources_yaml_da_lista_vazia(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    cfg = load_area(area_dir)
+    assert cfg.jurisprudence_sources == []
+
+
+def test_falha_quando_jurisprudence_sources_sem_chave_sources(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    (area_dir / "jurisprudence_sources.yaml").write_text(
+        "- { id: sumula_tst, label: Súmula TST, patterns: ['x'] }\n", encoding="utf-8"
+    )
+    with pytest.raises(AreaConfigError, match="jurisprudence_sources.yaml"):
+        load_area(area_dir)
+
+
+def test_falha_quando_jurisprudence_source_regex_invalida(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    (area_dir / "jurisprudence_sources.yaml").write_text(
+        "sources:\n  - { id: sumula_tst, label: Súmula TST, patterns: ['('] }\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(AreaConfigError, match="jurisprudence_sources.yaml"):
         load_area(area_dir)
 
 
