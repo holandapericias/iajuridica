@@ -12,3 +12,8 @@ def repo_root() -> Path:
 @pytest.fixture
 def real_areas_root(repo_root: Path) -> Path:
     return repo_root / "config" / "areas"
+
+
+@pytest.fixture
+def real_synthetic_root(repo_root: Path) -> Path:
+    return repo_root / "tests" / "fixtures" / "ingestion" / "synthetic"
