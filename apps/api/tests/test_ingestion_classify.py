@@ -22,9 +22,10 @@ from iajuridica_api.ingestion import (
 )
 from iajuridica_api.llm import FakeProvider, LLMResponse
 
-# Módulo genérico: nenhuma referência a trabalhista ou a qualquer literal de
-# área real. A área usada nos testes é sintética, com dois tipos de peça
-# fictícios (tipo_x / tipo_y), só pra exercitar o contrato de classify_piece.
+# Módulo genérico: nenhuma referência a qualquer área real do direito nem a
+# literais da config real. A área usada nos testes é sintética, com dois tipos
+# de peça fictícios (tipo_x / tipo_y), só pra exercitar o contrato de
+# classify_piece.
 
 _TEMPLATE_CLASSIFY_PIECE = (
     "Tipos de peça possíveis:\n<<tipos_de_peca>>\n\n"
@@ -100,8 +101,12 @@ def test_classify_piece_id_desconhecido_levanta_ingestion_error_nomeando_id() ->
     area = _area_sintetica()
     fake = FakeProvider({"Tipos de peça possíveis": '{"piece_type_id": "tipo_bogus"}'})
 
-    with pytest.raises(IngestionError, match="tipo_bogus"):
+    with pytest.raises(IngestionError, match="tipo_bogus") as exc_info:
         classify_piece("texto qualquer", area, fake)
+    # A mensagem precisa nomear o id inválido E os ids válidos da área.
+    mensagem = str(exc_info.value)
+    assert "tipo_x" in mensagem
+    assert "tipo_y" in mensagem
 
 
 def test_classify_piece_json_malformado_levanta_ingestion_error_encadeado() -> None:
@@ -222,16 +227,16 @@ def test_tese_candidata_construcao_valida() -> None:
         titulo="Título da tese",
         fragmento="Texto do bloco argumentativo",
         pedido="Pedido correspondente",
-        fixed_part_id="do_direito",
-        fundamentos=["art. 193 CLT"],
+        fixed_part_id="parte_x",
+        fundamentos=["art. 1 da Lei X"],
         citacoes=[Citacao(fonte_id="sumula_x", referencia="Súmula 1 X")],
     )
-    assert t.fundamentos == ["art. 193 CLT"]
+    assert t.fundamentos == ["art. 1 da Lei X"]
     assert t.citacoes[0].fonte_id == "sumula_x"
 
 
 def test_tese_candidata_defaults() -> None:
-    t = TeseCandidata(titulo="Título", fragmento="Fragmento", fixed_part_id="do_direito")
+    t = TeseCandidata(titulo="Título", fragmento="Fragmento", fixed_part_id="parte_x")
     assert t.pedido is None
     assert t.fundamentos == []
     assert t.citacoes == []
@@ -242,51 +247,51 @@ def test_tese_candidata_campo_extra_rejeitado() -> None:
         TeseCandidata(
             titulo="T",
             fragmento="F",
-            fixed_part_id="do_direito",
+            fixed_part_id="parte_x",
             campo_inventado="x",
         )
 
 
 def test_tese_candidata_e_congelada() -> None:
-    t = TeseCandidata(titulo="Título", fragmento="Fragmento", fixed_part_id="do_direito")
+    t = TeseCandidata(titulo="Título", fragmento="Fragmento", fixed_part_id="parte_x")
     with pytest.raises(ValidationError):
         t.titulo = "Outro título"
 
 
 def test_segmento_construcao_valida() -> None:
-    s = Segmento(fixed_part_id="do_direito", start=10, end=100)
+    s = Segmento(fixed_part_id="parte_x", start=10, end=100)
     assert s.start == 10
     assert s.end == 100
 
 
 def test_segmento_campo_extra_rejeitado() -> None:
     with pytest.raises(ValidationError):
-        Segmento(fixed_part_id="do_direito", start=0, end=1, campo_inventado="x")
+        Segmento(fixed_part_id="parte_x", start=0, end=1, campo_inventado="x")
 
 
 def test_segmento_e_congelado() -> None:
-    s = Segmento(fixed_part_id="do_direito", start=0, end=1)
+    s = Segmento(fixed_part_id="parte_x", start=0, end=1)
     with pytest.raises(ValidationError):
         s.start = 5
 
 
 def test_resultado_ingestao_construcao_valida() -> None:
     r = ResultadoIngestao(
-        piece_type_id="peticao_inicial",
+        piece_type_id="tipo_x",
         authorship="advogado",
-        segmentos=[Segmento(fixed_part_id="do_direito", start=0, end=10)],
-        teses=[TeseCandidata(titulo="T", fragmento="F", fixed_part_id="do_direito")],
+        segmentos=[Segmento(fixed_part_id="parte_x", start=0, end=10)],
+        teses=[TeseCandidata(titulo="T", fragmento="F", fixed_part_id="parte_x")],
     )
-    assert r.piece_type_id == "peticao_inicial"
+    assert r.piece_type_id == "tipo_x"
     assert len(r.segmentos) == 1
     assert len(r.teses) == 1
 
 
 def test_resultado_ingestao_teses_vazio_para_authorship_juizo() -> None:
     r = ResultadoIngestao(
-        piece_type_id="sentenca",
+        piece_type_id="tipo_y",
         authorship="juizo",
-        segmentos=[Segmento(fixed_part_id="dispositivo", start=0, end=10)],
+        segmentos=[Segmento(fixed_part_id="parte_y", start=0, end=10)],
         teses=[],
     )
     assert r.teses == []
@@ -295,7 +300,7 @@ def test_resultado_ingestao_teses_vazio_para_authorship_juizo() -> None:
 def test_resultado_ingestao_campo_extra_rejeitado() -> None:
     with pytest.raises(ValidationError):
         ResultadoIngestao(
-            piece_type_id="peticao_inicial",
+            piece_type_id="tipo_x",
             authorship="advogado",
             segmentos=[],
             teses=[],
@@ -305,16 +310,16 @@ def test_resultado_ingestao_campo_extra_rejeitado() -> None:
 
 def test_resultado_ingestao_e_congelado() -> None:
     r = ResultadoIngestao(
-        piece_type_id="peticao_inicial", authorship="advogado", segmentos=[], teses=[]
+        piece_type_id="tipo_x", authorship="advogado", segmentos=[], teses=[]
     )
     with pytest.raises(ValidationError):
         r.authorship = "juizo"
 
 
 def test_grupo_de_teses_construcao_valida() -> None:
-    g = GrupoDeTeses(membros=[(0, 1), (2, 0)], titulo_canonico="Horas extras")
+    g = GrupoDeTeses(membros=[(0, 1), (2, 0)], titulo_canonico="Tese Canônica X")
     assert g.membros == [(0, 1), (2, 0)]
-    assert g.titulo_canonico == "Horas extras"
+    assert g.titulo_canonico == "Tese Canônica X"
 
 
 def test_grupo_de_teses_campo_extra_rejeitado() -> None:

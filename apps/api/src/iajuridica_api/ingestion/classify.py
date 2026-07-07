@@ -1,12 +1,10 @@
 """
 Classificação do tipo de uma peça processual (Tarefa 7).
 
-A identificação de qual tipo de peça é um documento (petição inicial,
-contestação, etc.) está sempre no início do texto: o cabeçalho, o
-endereçamento e os verbos de abertura ("vem requerer", "vem contestar",
-"interpor recurso", "julgo") bastam para classificar. Por isso só os
-primeiros `inicio_chars` caracteres vão para o LLM, mantendo a chamada
-barata.
+A identificação de qual tipo de peça é um documento está sempre no início
+do texto: o cabeçalho, o endereçamento e os verbos de abertura bastam para
+classificar. Por isso só os primeiros `inicio_chars` caracteres vão para o
+LLM, mantendo a chamada barata.
 
 Nada aqui é hard-coded por área: a lista de tipos de peça possíveis vem
 inteira de `area.piece_types`.

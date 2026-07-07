@@ -18,8 +18,8 @@ class Citacao(BaseModel):
     Uma citação de jurisprudência ou norma extraída de uma peça.
 
     `fonte_id` referencia um id declarado em `jurisprudence_sources.yaml` da
-    área (ex.: "sumula_tst"); `referencia` é a forma normalizada da citação
-    (ex.: "Súmula 331 TST").
+    área (ex.: "fonte_sumular"); `referencia` é a forma normalizada da
+    citação (ex.: "Súmula 9 do Tribunal X").
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -33,7 +33,7 @@ class TeseCandidata(BaseModel):
     """
     Uma tese candidata extraída de um bloco argumentativo de uma peça.
 
-    `fixed_part_id` identifica de qual parte fixa da peça (ex.: "do_direito")
+    `fixed_part_id` identifica de qual parte fixa da peça (ex.: "parte_x")
     a tese foi extraída.
     """
 
