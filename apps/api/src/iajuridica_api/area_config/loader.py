@@ -69,7 +69,7 @@ def _load_jurisprudence_sources(path: Path) -> list[JurisprudenceSource]:
     try:
         return [JurisprudenceSource.model_validate(item) for item in sources_data]
     except ValidationError as exc:
-        raise AreaConfigError(f"jurisprudence_sources.yaml inválido em {path}:\n{exc}") from exc
+        raise AreaConfigError(f"fonte de jurisprudência inválida em {path}:\n{exc}") from exc
 
 
 def _project_root() -> Path:
@@ -102,6 +102,16 @@ def load_area(area_root: Path) -> AreaConfig:
         raise AreaConfigError(
             f"{area_yaml} não deve conter 'piece_types' — cada tipo de peça vive em um arquivo "
             "próprio em piece_types/."
+        )
+    if "prompts" in area_data:
+        raise AreaConfigError(
+            f"{area_yaml} não deve conter 'prompts': cada prompt vive em um arquivo "
+            "próprio em prompts/*.md."
+        )
+    if "jurisprudence_sources" in area_data:
+        raise AreaConfigError(
+            f"{area_yaml} não deve conter 'jurisprudence_sources': as fontes vivem "
+            "em jurisprudence_sources.yaml."
         )
 
     piece_types_dir = area_root / "piece_types"
