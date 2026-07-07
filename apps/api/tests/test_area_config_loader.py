@@ -336,12 +336,15 @@ def test_falha_quando_jurisprudence_source_regex_invalida(tmp_path: Path) -> Non
 # Prompts iniciais do pipeline de ingestão (Tarefa 3). Placeholders `<<token>>`
 # conforme decisão da Tarefa 3 registrada em .superpowers/sdd/interfaces.md
 # (não usamos str.format porque os prompts contêm exemplos JSON literais).
+# `pair_pedidos` foi adicionado na Tarefa 9 (pareamento de pedido a tese
+# dentro de extract_theses).
 PROMPT_KEYS_ESPERADOS = {
     "classify_piece",
     "extract_piece_structure",
     "extract_theses",
     "extract_jurisprudence",
     "group_theses",
+    "pair_pedidos",
 }
 
 PLACEHOLDERS_POR_PROMPT = {
@@ -350,10 +353,11 @@ PLACEHOLDERS_POR_PROMPT = {
     "extract_theses": ["<<rotulo_da_parte>>", "<<texto_da_parte>>"],
     "extract_jurisprudence": ["<<fontes>>", "<<candidatos>>"],
     "group_theses": ["<<pares>>"],
+    "pair_pedidos": ["<<titulos_das_teses>>", "<<texto_da_parte>>"],
 }
 
 
-def test_trabalhista_tem_os_cinco_prompts_iniciais(real_areas_root: Path) -> None:
+def test_trabalhista_tem_os_seis_prompts_iniciais(real_areas_root: Path) -> None:
     cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
     assert set(cfg.prompts) == PROMPT_KEYS_ESPERADOS
     for nome, conteudo in cfg.prompts.items():
