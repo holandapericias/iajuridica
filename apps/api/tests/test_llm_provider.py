@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -156,6 +158,25 @@ def test_caching_provider_temperatura_int_e_float_geram_mesma_chave(tmp_path: Pa
 # ---------- AnthropicProvider ----------
 
 
+class _ClienteEspiao:
+    """Dublê do cliente da Anthropic: captura os kwargs passados a messages.create."""
+
+    def __init__(self) -> None:
+        self.kwargs_recebidos: dict[str, Any] | None = None
+        self.messages = self  # permite provider chamar client.messages.create(...)
+
+    def create(self, **kwargs: Any) -> Any:
+        self.kwargs_recebidos = kwargs
+        return SimpleNamespace(
+            content=[
+                SimpleNamespace(type="thinking", thinking=""),
+                SimpleNamespace(type="text", text="resposta "),
+                SimpleNamespace(type="text", text="ok"),
+            ],
+            usage=SimpleNamespace(input_tokens=5, output_tokens=2),
+        )
+
+
 def test_anthropic_provider_alias_sem_env_var_levanta_llmconfigerror(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -163,6 +184,41 @@ def test_anthropic_provider_alias_sem_env_var_levanta_llmconfigerror(
     provider = AnthropicProvider()
     with pytest.raises(LLMConfigError, match="LLM_MODEL_CLAUDE_SONNET"):
         provider.complete(prompt="oi", model_alias="claude-sonnet")
+
+
+def test_anthropic_provider_nao_envia_temperature_e_desliga_thinking(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("LLM_MODEL_MODELO_TESTE", "modelo-concreto-de-teste")
+    espiao = _ClienteEspiao()
+    provider = AnthropicProvider(client=espiao)  # type: ignore[arg-type]
+
+    provider.complete(prompt="oi", model_alias="modelo-teste", temperature=0.7)
+
+    kwargs = espiao.kwargs_recebidos
+    assert kwargs is not None
+    # Modelos atuais (Sonnet 5, Opus 4.7+) removeram sampling params: enviar
+    # temperature retorna 400. O argumento fica na assinatura, mas nao vai pro fio.
+    assert "temperature" not in kwargs
+    # Sem thinking explicito, claude-sonnet-5 roda adaptive thinking por padrao
+    # e o thinking consome max_tokens; este pipeline precisa de texto puro.
+    assert kwargs["thinking"] == {"type": "disabled"}
+    assert kwargs["model"] == "modelo-concreto-de-teste"
+
+
+def test_anthropic_provider_concatena_so_blocos_de_texto(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("LLM_MODEL_MODELO_TESTE", "modelo-concreto-de-teste")
+    provider = AnthropicProvider(client=_ClienteEspiao())  # type: ignore[arg-type]
+
+    resp = provider.complete(prompt="oi", model_alias="modelo-teste")
+
+    # bloco thinking (mesmo vindo primeiro) e ignorado; blocos text concatenam
+    assert resp.text == "resposta ok"
+    assert resp.input_tokens == 5
+    assert resp.output_tokens == 2
+    assert provider.usage_total == {"input_tokens": 5, "output_tokens": 2}
 
 
 # ---------- parse_json_block ----------
@@ -230,12 +286,14 @@ def test_render_prompt_kwarg_desconhecido_levanta_erro() -> None:
 
 
 @pytest.mark.llm
-@pytest.mark.skipif(not os.environ.get("ANTHROPIC_API_KEY"), reason="requer ANTHROPIC_API_KEY")
-def test_anthropic_provider_smoke_real(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LLM_MODEL_CLAUDE_HAIKU", "claude-3-5-haiku-latest")
+@pytest.mark.skipif(
+    not os.environ.get("ANTHROPIC_API_KEY") or not os.environ.get("LLM_MODEL_CLAUDE_SONNET"),
+    reason="requer ANTHROPIC_API_KEY e LLM_MODEL_CLAUDE_SONNET",
+)
+def test_anthropic_provider_smoke_real() -> None:
     provider = AnthropicProvider()
     resp = provider.complete(
-        prompt="Responda apenas com a palavra: ok", model_alias="claude-haiku", max_tokens=10
+        prompt="Responda apenas com a palavra: ok", model_alias="claude-sonnet", max_tokens=50
     )
     assert resp.text.strip() != ""
     assert resp.input_tokens > 0

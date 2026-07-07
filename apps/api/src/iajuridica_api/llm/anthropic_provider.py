@@ -25,6 +25,12 @@ class AnthropicProvider:
     hardcoded como fallback: alias sem variável configurada é erro de
     configuração explícito, não escolha silenciosa de modelo.
 
+    Nota sobre `temperature`: os modelos Claude atuais (Sonnet 5+, Opus 4.7+)
+    removeram os sampling params; enviar temperature não-default retorna 400.
+    O parâmetro continua na assinatura de `complete()` por compatibilidade de
+    interface (o Protocol LLMProvider, o FakeProvider e a chave de cache do
+    CachingProvider o usam), mas NÃO é repassado à API.
+
     A política de retry não é escopo deste provider (YAGNI): erros da API da
     Anthropic simplesmente propagam.
     """
@@ -63,10 +69,21 @@ class AnthropicProvider:
         model_id = self._resolve_model_id(model_alias)
         client = self._get_client()
 
+        # temperature NAO é enviado: modelos atuais (Sonnet 5+, Opus 4.7+)
+        # rejeitam sampling params com 400 (ver docstring da classe).
+        #
+        # thinking desligado explicitamente: no claude-sonnet-5, OMITIR o
+        # parâmetro roda adaptive thinking por padrão, e max_tokens conta
+        # thinking + texto, o que devoraria orçamentos apertados (ex.:
+        # classificação com max_tokens=100). Este pipeline de extração
+        # determinística precisa de saída JSON pura.
+        # ATENÇÃO: {"type": "disabled"} é aceito em Sonnet 5 / Opus 4.7 / 4.8,
+        # mas retorna 400 no claude-fable-5 (lá deve-se omitir o parâmetro).
+        # Se algum alias apontar pra esse modelo, esta linha precisa mudar.
         message = client.messages.create(
             model=model_id,
             max_tokens=max_tokens,
-            temperature=temperature,
+            thinking={"type": "disabled"},
             messages=[{"role": "user", "content": prompt}],
         )
 
