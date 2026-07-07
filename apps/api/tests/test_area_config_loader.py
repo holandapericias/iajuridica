@@ -92,6 +92,37 @@ def test_trabalhista_tem_peticao_inicial(real_areas_root: Path) -> None:
         assert parts_by_id[part_id].receives_theses is False
 
 
+def test_peticao_inicial_partes_acessorias_recebem_teses(real_areas_root: Path) -> None:
+    """
+    Diagnóstico da 1ª rodada de eval (R=0.359 em iniciais vs 0.851 em
+    contestações): teses de pedido acessório (justiça gratuita, liquidação,
+    juros e correção, honorários, exibição de documentos) vivem em seções
+    próprias fora de 'Do direito' nas iniciais reais, e a extração só roda
+    em partes com receives_theses. As duas partes novas cobrem o bloco
+    pré-fatos e o bloco pós-mérito.
+    """
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    parts_by_id = {p.id: p for p in cfg.piece_types["peticao_inicial"].fixed_parts}
+    for part_id in ("requerimentos_preliminares", "requerimentos_acessorios"):
+        assert part_id in parts_by_id, f"parte {part_id} ausente em peticao_inicial"
+        assert parts_by_id[part_id].thesis_component == ThesisComponent.FRAGMENTO_ARGUMENTATIVO
+
+
+def test_contestacao_parte_acessoria_recebe_teses(real_areas_root: Path) -> None:
+    """
+    Mesmo padrão estrutural das iniciais: no corpus, impugnação à justiça
+    gratuita e honorários sucumbenciais vivem em seções próprias depois do
+    mérito e antes dos pedidos, fora de 'Do mérito'.
+    """
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    parts_by_id = {p.id: p for p in cfg.piece_types["contestacao"].fixed_parts}
+    assert "requerimentos_acessorios" in parts_by_id
+    assert (
+        parts_by_id["requerimentos_acessorios"].thesis_component
+        == ThesisComponent.FRAGMENTO_ARGUMENTATIVO
+    )
+
+
 def test_trabalhista_tem_quatro_piece_types(real_areas_root: Path) -> None:
     cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
     assert set(cfg.piece_types) == {

@@ -10,6 +10,13 @@
 # não só em 'do_merito'. Isso é diferente de peticao_inicial, que só tem uma
 # parte de fragmento ('do_direito').
 #
+# Nota da 1ª rodada de eval: no corpus sintético, todas as contestações têm
+# um bloco contíguo de seções acessórias depois do mérito e antes dos
+# pedidos (impugnação à justiça gratuita em 7 de 7; honorários
+# sucumbenciais em 6 de 7), fora de 'Do mérito'. Como a extração de teses
+# só roda em partes com receives_theses, esse bloco ganhou a parte própria
+# 'requerimentos_acessorios' (mesmo diagnóstico estrutural das iniciais).
+#
 # Adicionar uma nova parte é editar este arquivo, não é mudar código.
 
 id: contestacao
@@ -36,6 +43,13 @@ fixed_parts:
 
   - id: do_merito
     label: Do mérito
+    receives_theses: true
+    thesis_component: fragmento_argumentativo
+
+  - id: requerimentos_acessorios
+    label: >-
+      Requerimentos acessórios (impugnação à justiça gratuita, honorários
+      sucumbenciais)
     receives_theses: true
     thesis_component: fragmento_argumentativo
 

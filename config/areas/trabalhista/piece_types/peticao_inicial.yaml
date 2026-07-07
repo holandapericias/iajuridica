@@ -4,6 +4,17 @@
 # quais dessas partes "recebem" teses (fragmento argumentativo e pedido),
 # e quais insumos o modo Sugerido/Automático aceita.
 #
+# Nota honesta (diagnóstico da 1ª rodada de eval, R=0.359 em iniciais): nas
+# iniciais reais, as teses de pedido acessório vivem em seções próprias fora
+# de "Do direito": um bloco contíguo pré-fatos (notificações, justiça
+# gratuita, liquidação dos pedidos, juízo 100% digital, conciliação) e um
+# bloco contíguo pós-mérito (honorários, juros e correção, exibição de
+# documentos/inversão do ônus). Como a extração de teses só roda em partes
+# com receives_theses, esses blocos ganharam partes próprias
+# ('requerimentos_preliminares' e 'requerimentos_acessorios'). A segmentação
+# atribui um segmento contíguo por parte; no corpus sintético os dois blocos
+# são contíguos em 13 de 13 iniciais.
+#
 # Adicionar uma nova parte é editar este arquivo — não é mudar código.
 
 id: peticao_inicial
@@ -23,12 +34,26 @@ fixed_parts:
     label: Qualificação das partes
     receives_theses: false
 
+  - id: requerimentos_preliminares
+    label: >-
+      Requerimentos preliminares (justiça gratuita, liquidação dos pedidos,
+      juízo 100% digital, notificações, interesse na conciliação)
+    receives_theses: true
+    thesis_component: fragmento_argumentativo
+
   - id: dos_fatos
     label: Dos fatos
     receives_theses: false
 
   - id: do_direito
     label: Do direito
+    receives_theses: true
+    thesis_component: fragmento_argumentativo
+
+  - id: requerimentos_acessorios
+    label: >-
+      Requerimentos acessórios (honorários advocatícios, juros e correção
+      monetária, exibição de documentos, inversão do ônus da prova)
     receives_theses: true
     thesis_component: fragmento_argumentativo
 
