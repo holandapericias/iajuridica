@@ -1,4 +1,5 @@
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from iajuridica_api.area_config import (
     load_area,
     load_area_by_slug,
 )
+from iajuridica_api.area_config.loader import clear_cache
 
 # Ids acordados para as fontes de jurisprudência de trabalhista (Tarefa 2).
 # Os 7 primeiros vieram da interface da Tarefa 1; os 2 últimos foram
@@ -42,6 +44,26 @@ EXEMPLO_REAL_POR_FONTE = {
     "instrucao_normativa_tst": "IN 3/1993 TST",
     "enunciado_anamatra": "Enunciado 100 Anamatra",
 }
+
+
+@pytest.fixture
+def _cache_limpo() -> Iterator[None]:
+    # load_area_by_slug tem lru_cache; limpa antes e depois pra não vazar
+    # estado entre testes (a chave do cache inclui areas_root=None).
+    clear_cache()
+    yield
+    clear_cache()
+
+
+def test_default_areas_root_resolve_pra_raiz_do_repo(_cache_limpo: None) -> None:
+    """
+    Sem `areas_root` explícito, load_area_by_slug precisa resolver
+    config/areas na raiz do repositório. Regressão: _project_root() usava
+    parents[4], que resolve pra apps/ e não pra raiz, e o default quebrava
+    com 'diretório de área não encontrado'.
+    """
+    cfg = load_area_by_slug("trabalhista")
+    assert cfg.slug == "trabalhista"
 
 
 def test_carrega_trabalhista_real(real_areas_root: Path) -> None:

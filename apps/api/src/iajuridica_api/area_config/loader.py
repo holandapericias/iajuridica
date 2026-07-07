@@ -83,8 +83,10 @@ def _load_jurisprudence_sources(path: Path) -> list[JurisprudenceSource]:
 
 
 def _project_root() -> Path:
-    # apps/api/src/iajuridica_api/area_config/loader.py -> subir 5 níveis
-    return Path(__file__).resolve().parents[4]
+    # Este arquivo vive em <raiz>/apps/api/src/iajuridica_api/area_config/loader.py.
+    # parents[0]=area_config, [1]=iajuridica_api, [2]=src, [3]=api, [4]=apps,
+    # [5]=<raiz do repo> (onde fica config/areas).
+    return Path(__file__).resolve().parents[5]
 
 
 def _default_areas_root() -> Path:
