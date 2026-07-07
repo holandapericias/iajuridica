@@ -13,6 +13,7 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "pydantic>=2.9",
     "pyyaml>=6.0",
+    "anthropic>=0.40",
 ]
 
 [project.optional-dependencies]
@@ -32,6 +33,9 @@ where = ["src"]
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-ra -q"
+markers = [
+    "llm: chamadas reais a API, exige ANTHROPIC_API_KEY",
+]
 
 [tool.ruff]
 line-length = 100
