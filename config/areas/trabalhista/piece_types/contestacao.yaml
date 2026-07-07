@@ -1,0 +1,49 @@
+# Contestação: configuração estrutural.
+#
+# Define as partes fixas da peça na ordem em que aparecem no documento final,
+# quais dessas partes "recebem" teses (fragmento argumentativo e pedido),
+# e quais insumos o modo Sugerido/Automático aceita.
+#
+# Nota honesta: 'preliminares' e 'do_merito' recebem, as duas, fragmento
+# argumentativo. O gabarito trata preliminares como teses (categoria
+# 'preliminar'), então a extração de teses precisa rodar nas duas partes,
+# não só em 'do_merito'. Isso é diferente de peticao_inicial, que só tem uma
+# parte de fragmento ('do_direito').
+#
+# Adicionar uma nova parte é editar este arquivo, não é mudar código.
+
+id: contestacao
+label: Contestação
+
+accepted_inputs:
+  - audio
+  - texto_livre
+  - documentos_caso
+
+fixed_parts:
+  - id: cabecalho
+    label: Cabeçalho
+    receives_theses: false
+
+  - id: identificacao
+    label: Identificação das partes
+    receives_theses: false
+
+  - id: preliminares
+    label: Preliminares
+    receives_theses: true
+    thesis_component: fragmento_argumentativo
+
+  - id: do_merito
+    label: Do mérito
+    receives_theses: true
+    thesis_component: fragmento_argumentativo
+
+  - id: dos_pedidos
+    label: Dos pedidos
+    receives_theses: true
+    thesis_component: pedido
+
+  - id: fecho
+    label: Fecho
+    receives_theses: false

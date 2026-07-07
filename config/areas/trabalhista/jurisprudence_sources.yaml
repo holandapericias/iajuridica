@@ -1,0 +1,58 @@
+# Fontes de jurisprudência de trabalhista.
+#
+# Cada fonte tem um id estável (usado pelo motor de extração e pelo
+# gabarito), um rótulo legível e uma lista de padrões de regex usados para
+# reconhecer citações no texto de uma peça ou decisão.
+#
+# Os padrões cobrem os formatos canônicos observados no corpus sintético de
+# referência (tests/fixtures/ingestion/synthetic/). Formatos deliberadamente
+# sujos ou incompletos (ex.: "Sumula 6" sem "TST") não são cobertos aqui de
+# propósito. Esses casos ficam para a etapa de extração via LLM.
+#
+# Adicionar uma nova fonte é editar este arquivo, não é mudar código.
+
+sources:
+  - id: sumula_tst
+    label: Súmula do TST
+    patterns:
+      - 'S[úu]mula\s+\d+(?:\s+[IVXLCDM]+)?\s+TST'
+
+  - id: oj_sdi1
+    label: Orientação Jurisprudencial da SDI-1 do TST
+    patterns:
+      - 'OJ\s*\d+\s*SDI-1\s*TST'
+
+  - id: sumula_stf
+    label: Súmula (vinculante ou não) do STF
+    patterns:
+      - '(?:S[úu]mula(?:\s+Vinculante)?|SV)\s+\d+\s+STF'
+
+  - id: tema_stf
+    label: Tema de repercussão geral do STF
+    patterns:
+      - 'Tema\s+\d+\s+STF'
+
+  - id: adi_adc_stf
+    label: ADI ou ADC do STF
+    patterns:
+      - 'AD[IC]s?\s+\d+(?:\s+e\s+\d+)?\s+STF'
+
+  - id: acordao_trt
+    label: Acórdão de TRT
+    patterns:
+      - 'Ac[oó]rd[aã]o\s+TRT-?\s*\d+'
+
+  - id: acordao_tst_rr
+    label: Acórdão do TST em recurso de revista
+    patterns:
+      - 'RR-\d[\d.\-]*(?:\s*\(?SBDI-1\)?)?(?:\s*TST)?'
+
+  - id: instrucao_normativa_tst
+    label: Instrução Normativa do TST
+    patterns:
+      - 'IN\s+\d+/\d{4}\s+TST'
+
+  - id: enunciado_anamatra
+    label: Enunciado da Anamatra
+    patterns:
+      - 'Enunciado\s+\d+\s+Anamatra'

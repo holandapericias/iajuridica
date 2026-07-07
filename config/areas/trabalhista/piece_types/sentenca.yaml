@@ -1,0 +1,35 @@
+# Sentença: configuração estrutural.
+#
+# Diferente das demais peças deste diretório, a sentença não é redigida pelo
+# advogado da plataforma: é uma peça de autoria do juízo (authorship: juizo).
+# Por isso ela nunca é gerada pelo pipeline de composição, só é ingerida
+# (para virar gabarito/fonte de aprendizado), e accepted_inputs é vazio.
+#
+# Nenhuma parte fixa recebe teses: a sentença é o ponto de chegada das teses
+# (é o que o gabarito usa para avaliar o que foi decidido), não o ponto de
+# injeção delas.
+#
+# Adicionar uma nova parte é editar este arquivo, não é mudar código.
+
+id: sentenca
+label: Sentença
+authorship: juizo
+
+accepted_inputs: []
+
+fixed_parts:
+  - id: cabecalho
+    label: Cabeçalho
+    receives_theses: false
+
+  - id: relatorio
+    label: Relatório
+    receives_theses: false
+
+  - id: fundamentacao
+    label: Fundamentação
+    receives_theses: false
+
+  - id: dispositivo
+    label: Dispositivo
+    receives_theses: false

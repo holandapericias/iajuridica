@@ -1,0 +1,48 @@
+# Recurso ordinário: configuração estrutural.
+#
+# Define as partes fixas da peça na ordem em que aparecem no documento final,
+# quais dessas partes "recebem" teses (fragmento argumentativo e pedido),
+# e quais insumos o modo Sugerido/Automático aceita.
+#
+# Nota honesta: 'pressupostos_recursais' e 'das_razoes' recebem, as duas,
+# fragmento argumentativo. O gabarito trata pressupostos recursais como
+# categoria própria de tese, então a extração precisa rodar nas duas partes,
+# não só em 'das_razoes'. Mesmo padrão de contestacao.yaml.
+#
+# Adicionar uma nova parte é editar este arquivo, não é mudar código.
+
+id: recurso_ordinario
+label: Recurso ordinário
+
+accepted_inputs:
+  - audio
+  - texto_livre
+  - documentos_caso
+
+fixed_parts:
+  - id: cabecalho
+    label: Cabeçalho
+    receives_theses: false
+
+  - id: identificacao
+    label: Identificação das partes
+    receives_theses: false
+
+  - id: pressupostos_recursais
+    label: Pressupostos recursais
+    receives_theses: true
+    thesis_component: fragmento_argumentativo
+
+  - id: das_razoes
+    label: Das razões recursais
+    receives_theses: true
+    thesis_component: fragmento_argumentativo
+
+  - id: dos_pedidos
+    label: Dos pedidos
+    receives_theses: true
+    thesis_component: pedido
+
+  - id: fecho
+    label: Fecho
+    receives_theses: false

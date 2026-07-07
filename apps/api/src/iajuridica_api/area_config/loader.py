@@ -67,9 +67,19 @@ def _load_jurisprudence_sources(path: Path) -> list[JurisprudenceSource]:
             f"'sources' em {path} precisa ser uma lista, veio {type(sources_data).__name__}"
         )
     try:
-        return [JurisprudenceSource.model_validate(item) for item in sources_data]
+        sources = [JurisprudenceSource.model_validate(item) for item in sources_data]
     except ValidationError as exc:
         raise AreaConfigError(f"fonte de jurisprudência inválida em {path}:\n{exc}") from exc
+
+    seen_ids: set[str] = set()
+    for source in sources:
+        if source.id in seen_ids:
+            raise AreaConfigError(
+                f"fonte de jurisprudência duplicada: '{source.id}' aparece mais de uma vez"
+                f" em {path}"
+            )
+        seen_ids.add(source.id)
+    return sources
 
 
 def _project_root() -> Path:

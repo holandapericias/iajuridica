@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,37 @@ from iajuridica_api.area_config import (
     load_area,
     load_area_by_slug,
 )
+
+# Ids acordados para as fontes de jurisprudência de trabalhista (Tarefa 2).
+# Os 7 primeiros vieram da interface da Tarefa 1; os 2 últimos foram
+# adicionados porque o gabarito sintético cita formatos reais que os 7 não
+# cobrem ("IN 3/1993 TST" e "Enunciado 100 Anamatra").
+JURISPRUDENCE_SOURCE_IDS_ESPERADOS = {
+    "sumula_tst",
+    "oj_sdi1",
+    "sumula_stf",
+    "tema_stf",
+    "adi_adc_stf",
+    "acordao_trt",
+    "acordao_tst_rr",
+    "instrucao_normativa_tst",
+    "enunciado_anamatra",
+}
+
+# Exemplos reais retirados de tests/fixtures/ingestion/synthetic/gabaritos.json
+# (campo jurisprudencia_citada) ou, quando o id não aparece nesse gabarito
+# (acordao_trt), do corpo de uma peça sintética real do mesmo diretório.
+EXEMPLO_REAL_POR_FONTE = {
+    "sumula_tst": "Súmula 380 TST",
+    "oj_sdi1": "OJ 415 SDI-1 TST",
+    "sumula_stf": "SV 4 STF",
+    "tema_stf": "Tema 1046 STF (ARE 1121633)",
+    "adi_adc_stf": "ADI 5766 STF",
+    "acordao_trt": "Acórdão TRT-7",
+    "acordao_tst_rr": "RR-1072-72.2011.5.02.0384 SBDI-1 TST",
+    "instrucao_normativa_tst": "IN 3/1993 TST",
+    "enunciado_anamatra": "Enunciado 100 Anamatra",
+}
 
 
 def test_carrega_trabalhista_real(real_areas_root: Path) -> None:
@@ -36,6 +68,67 @@ def test_trabalhista_tem_peticao_inicial(real_areas_root: Path) -> None:
     assert parts_by_id["dos_pedidos"].thesis_component == ThesisComponent.PEDIDO
     for part_id in ("cabecalho", "qualificacao", "dos_fatos", "valor_da_causa", "provas", "fecho"):
         assert parts_by_id[part_id].receives_theses is False
+
+
+def test_trabalhista_tem_quatro_piece_types(real_areas_root: Path) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    assert set(cfg.piece_types) == {
+        "peticao_inicial",
+        "contestacao",
+        "recurso_ordinario",
+        "sentenca",
+    }
+
+
+def test_sentenca_e_de_autoria_do_juizo_e_nao_recebe_teses(real_areas_root: Path) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    sentenca = cfg.piece_types["sentenca"]
+    assert sentenca.authorship == Authorship.JUIZO
+    assert sentenca.accepted_inputs == []
+    assert all(part.receives_theses is False for part in sentenca.fixed_parts)
+
+
+def test_contestacao_tem_partes_de_fragmento_e_um_pedido(real_areas_root: Path) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    contestacao = cfg.piece_types["contestacao"]
+    fragmento = ThesisComponent.FRAGMENTO_ARGUMENTATIVO
+    fragmentos = [p for p in contestacao.fixed_parts if p.thesis_component == fragmento]
+    pedidos = [p for p in contestacao.fixed_parts if p.thesis_component == ThesisComponent.PEDIDO]
+    assert len(fragmentos) >= 2
+    assert len(pedidos) == 1
+
+
+def test_recurso_ordinario_tem_partes_de_fragmento_e_um_pedido(real_areas_root: Path) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    recurso = cfg.piece_types["recurso_ordinario"]
+    fragmento = ThesisComponent.FRAGMENTO_ARGUMENTATIVO
+    fragmentos = [p for p in recurso.fixed_parts if p.thesis_component == fragmento]
+    pedidos = [p for p in recurso.fixed_parts if p.thesis_component == ThesisComponent.PEDIDO]
+    assert len(fragmentos) >= 2
+    assert len(pedidos) == 1
+
+
+def test_trabalhista_tem_fontes_de_jurisprudencia_esperadas(real_areas_root: Path) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    ids = {fonte.id for fonte in cfg.jurisprudence_sources}
+    assert ids == JURISPRUDENCE_SOURCE_IDS_ESPERADOS
+
+
+@pytest.mark.parametrize("fonte_id", sorted(JURISPRUDENCE_SOURCE_IDS_ESPERADOS))
+def test_padrao_da_fonte_de_jurisprudencia_casa_exemplo_real(
+    real_areas_root: Path, fonte_id: str
+) -> None:
+    """
+    Cada fonte precisa casar com pelo menos um exemplo real de citação
+    encontrado em tests/fixtures/ingestion/synthetic/ (gabaritos.json ou o
+    corpo de uma peça sintética), não só com um exemplo inventado.
+    """
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    fonte = next(f for f in cfg.jurisprudence_sources if f.id == fonte_id)
+    exemplo = EXEMPLO_REAL_POR_FONTE[fonte_id]
+    assert any(re.search(pattern, exemplo) for pattern in fonte.patterns), (
+        f"nenhum padrão de '{fonte_id}' casou com o exemplo real {exemplo!r}"
+    )
 
 
 def test_falha_com_mensagem_clara_quando_area_nao_existe(tmp_path: Path) -> None:
@@ -189,6 +282,20 @@ def test_falha_quando_jurisprudence_sources_sem_chave_sources(tmp_path: Path) ->
         "- { id: fonte_sumular, label: Fonte Sumular, patterns: ['x'] }\n", encoding="utf-8"
     )
     with pytest.raises(AreaConfigError, match="jurisprudence_sources.yaml"):
+        load_area(area_dir)
+
+
+def test_falha_quando_jurisprudence_source_id_duplicado(tmp_path: Path) -> None:
+    area_dir = tmp_path / "x"
+    area_dir.mkdir()
+    (area_dir / "area.yaml").write_text(_area_yaml_minimo(), encoding="utf-8")
+    (area_dir / "jurisprudence_sources.yaml").write_text(
+        "sources:\n"
+        "  - { id: fonte_sumular, label: Fonte Sumular, patterns: ['a'] }\n"
+        "  - { id: fonte_sumular, label: Fonte Sumular Duplicada, patterns: ['b'] }\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(AreaConfigError, match="duplicad"):
         load_area(area_dir)
 
 
