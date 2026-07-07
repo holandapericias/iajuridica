@@ -615,3 +615,5 @@ Criados em `docs/decisions/` junto com este plano:
 - `2026-07-07-adr-004-sentencas-fora-da-extracao.md` - status: proposto (Decisão B deste plano).
 
 Pendência consciente: o plano v1 (D.2) pede um lint de CI contra vazamento de vocabulário de área pra fora de `config/`. Continua não existindo e NÃO entrou no escopo da 2a pra não inchar; fica como primeira tarefa sugerida da 2b, registrada aqui pra não se perder.
+
+**Questão de produto em aberto (registrada na primeira rodada real, 2026-07-07): granularidade de tese.** A peça 022 revelou o caso: a extração separou as alíneas do art. 483 CLT em teses distintas; o gabarito consolida numa tese única de "reforma da rescisão indireta". Qual é a unidade certa de tese pro produto (alínea = 1 tese ou N)? Isso toca o spec §2.4 (tese como unidade) e §2.5 (variantes) e afeta o banco que o advogado vai revisar na tela da 2b. O fix do judge muitos-pra-um torna a métrica computável nesse caso, mas NÃO resolve a questão: decisão de produto da Stephanie, provavelmente informada por mais exemplos da rodada completa.
