@@ -20,11 +20,43 @@ from pathlib import Path
 from ..area_config import AreaConfig, Authorship, load_area_by_slug
 from ..ingestion import IngestionError, TeseCandidata, classify_piece, extract_theses, segment_piece
 from ..llm import AnthropicProvider, CachingProvider, LLMProvider
-from .corpus import FixturePiece, GabaritoPeca, load_corpus, load_gabaritos
+from .corpus import (
+    CorpusError,
+    FixturePiece,
+    GabaritoPeca,
+    check_corpus_consistency,
+    load_corpus,
+    load_gabaritos,
+)
 from .matcher import ExtractedThesis, MatcherError, match_theses
 from .metrics import PieceMetrics, RunReport, compute_report
 
 _CACHE_DIRNAME = "llm_cache"
+
+# Vocabulário do gabarito -> id de tipo de peça da config da área.
+#
+# O corpus sintético (frontmatter e gabaritos.json) usa nomes curtos
+# históricos (ex.: "inicial"), enquanto a config da área usa ids completos
+# (ex.: "peticao_inicial"). O mapeamento vive aqui no runner, e não nos
+# fixtures nem na config: o evalharness é ferramenta específica deste
+# corpus, e editar 13 arquivos de ground truth pra alinhar vocabulário
+# seria pior (decisão do controller na revisão de 2026-07-07).
+#
+# Os VALORES são ids de tipo de peça da config real de trabalhista: esses
+# literais são sancionados aqui porque este dict é o ponto de junção
+# corpus <-> config (ids estruturais, não teses nem fundamentos jurídicos;
+# ver AVISO PERMANENTE em .superpowers/sdd/interfaces.md).
+#
+# Tipo de gabarito ausente deste mapa vira erro contido da peça (campo
+# `erro` em PieceMetrics), nunca crash da run inteira. Tudo que depende do
+# tipo esperado (acerto de classificação e exclusão ADR-004 por autoria)
+# passa por este mapa.
+TIPO_GABARITO_PARA_PIECE_TYPE: dict[str, str] = {
+    "inicial": "peticao_inicial",
+    "contestacao": "contestacao",
+    "recurso_ordinario": "recurso_ordinario",
+    "sentenca": "sentenca",
+}
 
 
 def _api_root() -> Path:
@@ -59,6 +91,17 @@ def _metrics_de_erro(
     n_gabarito: int,
     erro: str,
 ) -> PieceMetrics:
+    """
+    Métricas de uma peça que falhou no meio do pipeline.
+
+    Contabilidade honesta de falha: `tp = fp = 0` (a contribuição de
+    precisão fica neutra: a peça não afirma nada que possa estar errado),
+    mas `fn = n_gabarito` -- toda tese do gabarito que o pipeline nunca
+    chegou a processar conta como não recuperada. Sem isso, um lote com
+    muitas peças quebradas e poucas perfeitas reportaria recall global
+    inflado (as quebradas somariam zero ao denominador do recall),
+    mascarando exatamente o tipo de perda que a avaliação existe pra medir.
+    """
     return PieceMetrics(
         piece_id=piece_id,
         tipo_esperado=tipo_esperado,
@@ -68,7 +111,7 @@ def _metrics_de_erro(
         n_gabarito=n_gabarito,
         tp=0,
         fp=0,
-        fn=0,
+        fn=n_gabarito,
         precision=0.0,
         recall=0.0,
         erro=erro,
@@ -83,9 +126,10 @@ def _process_piece(
 ) -> PieceMetrics:
     n_gabarito = len(gabarito.teses)
 
-    try:
-        tipo_predito = classify_piece(piece.body, area, llm)
-    except IngestionError as exc:
+    # Todo uso do tipo esperado (acerto de classificação, exclusão ADR-004
+    # via autoria, agrupamento por tipo) passa pelo mapa de vocabulário.
+    tipo_esperado = TIPO_GABARITO_PARA_PIECE_TYPE.get(gabarito.tipo)
+    if tipo_esperado is None:
         return _metrics_de_erro(
             piece_id=piece.id,
             tipo_esperado=gabarito.tipo,
@@ -93,28 +137,45 @@ def _process_piece(
             classificacao_correta=False,
             n_extraidas=0,
             n_gabarito=n_gabarito,
+            erro=(
+                f"tipo de gabarito '{gabarito.tipo}' sem entrada em "
+                "TIPO_GABARITO_PARA_PIECE_TYPE (mapeamento de vocabulário do runner)"
+            ),
+        )
+
+    try:
+        tipo_predito = classify_piece(piece.body, area, llm)
+    except IngestionError as exc:
+        return _metrics_de_erro(
+            piece_id=piece.id,
+            tipo_esperado=tipo_esperado,
+            tipo_predito=None,
+            classificacao_correta=False,
+            n_extraidas=0,
+            n_gabarito=n_gabarito,
             erro=str(exc),
         )
 
-    classificacao_correta = tipo_predito == gabarito.tipo
+    classificacao_correta = tipo_predito == tipo_esperado
 
     try:
         piece_type = area.piece_types[tipo_predito]
         segmentos = segment_piece(piece.body, piece_type, area, llm)
         extraidas = extract_theses(piece.body, segmentos, piece_type, area, llm)
-        if piece_type.authorship == Authorship.JUIZO:
+        if piece_type.authorship == Authorship.JUIZO and extraidas:
             # Decisão B do ADR-004: peça de autoria do juízo nunca gera
             # tese. Isto é uma checagem de invariante do pipeline (bug real
             # se disparar), não um "erro de peça" recuperável -- por isso
-            # não entra no try/except de IngestionError/MatcherError abaixo.
-            assert extraidas == [], (
+            # levanta RuntimeError (não contido pelo except abaixo) em vez
+            # de assert (que sumiria sob python -O).
+            raise RuntimeError(
                 f"peça '{piece.id}' classificada como '{tipo_predito}' (autoria juizo) mas "
                 f"extract_theses devolveu teses: {extraidas!r}"
             )
     except IngestionError as exc:
         return _metrics_de_erro(
             piece_id=piece.id,
-            tipo_esperado=gabarito.tipo,
+            tipo_esperado=tipo_esperado,
             tipo_predito=tipo_predito,
             classificacao_correta=classificacao_correta,
             n_extraidas=0,
@@ -132,7 +193,7 @@ def _process_piece(
     except MatcherError as exc:
         return _metrics_de_erro(
             piece_id=piece.id,
-            tipo_esperado=gabarito.tipo,
+            tipo_esperado=tipo_esperado,
             tipo_predito=tipo_predito,
             classificacao_correta=classificacao_correta,
             n_extraidas=len(extraidas),
@@ -152,7 +213,7 @@ def _process_piece(
 
     return PieceMetrics(
         piece_id=piece.id,
-        tipo_esperado=gabarito.tipo,
+        tipo_esperado=tipo_esperado,
         tipo_predito=tipo_predito,
         classificacao_correta=classificacao_correta,
         n_extraidas=len(extraidas),
@@ -174,6 +235,7 @@ def run_eval(
     corpus_root: Path | None = None,
     area_slug: str = "trabalhista",
     llm: LLMProvider | None = None,
+    out_dir: Path | None = None,
 ) -> RunReport:
     """
     Roda o pipeline de ingestão (classificação, segmentação, extração de
@@ -187,9 +249,23 @@ def run_eval(
 
     `only`, se fornecido, restringe a execução aos ids de peça informados.
 
+    Antes de processar qualquer peça, valida a consistência entre corpus e
+    gabaritos (`check_corpus_consistency`) e levanta `CorpusError` listando
+    as divergências: corpus inconsistente é erro de fixture, não de pipeline,
+    e falhar cedo evita um `KeyError` opaco no meio da run.
+
+    Contenção de erro por peça (Decisão C): `IngestionError` e `MatcherError`
+    ficam contidos na peça (campo `erro`, com `fn = n_gabarito`, ver
+    `_metrics_de_erro`). `LLMConfigError` deliberadamente NÃO é contido:
+    uma variável de ambiente errada falha todas as peças de forma idêntica,
+    e queimar o lote inteiro pra reportar N erros iguais não ajuda ninguém --
+    crash imediato é o comportamento correto (desvio ratificado pelo
+    controller na revisão de 2026-07-07).
+
     Imprime uma tabela compacta por peça e o bloco de métricas globais no
     stdout, e grava o `RunReport` completo em JSON em
-    `apps/api/.eval_out/run-<timestamp UTC>.json`.
+    `<out_dir>/run-<timestamp UTC>.json` (`out_dir` default:
+    `apps/api/.eval_out/`).
     """
     provider = llm if llm is not None else _build_provider(no_cache=no_cache)
 
@@ -197,6 +273,12 @@ def run_eval(
     pieces = load_corpus(corpus_root)
     gabaritos_path = corpus_root / "gabaritos.json" if corpus_root is not None else None
     gabaritos = load_gabaritos(gabaritos_path)
+
+    divergencias = check_corpus_consistency(pieces, gabaritos)
+    if divergencias:
+        raise CorpusError(
+            "corpus inconsistente com os gabaritos: " + "; ".join(divergencias)
+        )
 
     pecas_ordenadas = sorted(pieces, key=lambda p: p.id)
     if only is not None:
@@ -222,7 +304,7 @@ def run_eval(
     )
 
     _print_report(report)
-    _write_report(report)
+    _write_report(report, out_dir if out_dir is not None else _default_eval_out_dir())
 
     return report
 
@@ -276,8 +358,7 @@ def _print_report(report: RunReport) -> None:
     )
 
 
-def _write_report(report: RunReport) -> Path:
-    out_dir = _default_eval_out_dir()
+def _write_report(report: RunReport, out_dir: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")  # noqa: UP017
     out_path = out_dir / f"run-{timestamp}.json"
