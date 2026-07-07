@@ -40,16 +40,20 @@ def segment_piece(
     O LLM devolve, para cada parte que conseguiu localizar, um "marcador":
     a linha exata copiada do texto que marca o início daquela parte. Este
     código resolve cada marcador pra um offset de caractere com `str.find`,
-    processando os itens na ordem em que vieram na resposta e buscando cada
-    marcador a partir de um ponto estritamente posterior ao início do
-    segmento anterior. Isso garante que uma mesma linha repetida no texto
-    (ex.: um marcador que aparece duas vezes) resolva sempre pra frente: a
-    primeira ocorrência pro primeiro segmento que a usa, a segunda ocorrência
-    pro segundo, nunca pra trás.
+    buscando SEMPRE a partir do início do texto. A ordem da resposta NÃO
+    carrega significado de posição: peças reais têm partes fora da ordem
+    declarada na config (achado da rodada de avaliação), então a posição no
+    texto é a autoridade, não a ordem em que o LLM listou as partes. A ordem
+    da resposta só serve de desempate quando duas partes usam a mesma linha
+    de marcador: cada offset resolvido fica "reivindicado", e um marcador
+    cuja primeira ocorrência já foi reivindicada continua a busca a partir
+    do offset reivindicado + 1 até achar uma ocorrência livre.
 
-    O fim de cada segmento é o início do próximo segmento encontrado; o
-    último segmento vai até o fim do texto. Texto antes do primeiro marcador
-    não pertence a nenhum segmento (tipicamente cabeçalho, é descartado).
+    Depois de resolver todas as partes, o resultado é ordenado pelo offset
+    real de início. O fim de cada segmento é o início do próximo segmento na
+    ordem do texto; o último segmento vai até o fim do texto. Texto antes do
+    primeiro marcador não pertence a nenhum segmento (tipicamente cabeçalho,
+    é descartado).
 
     Partes fixas ausentes na resposta do LLM simplesmente não aparecem no
     resultado: peças reais nem sempre têm todas as partes, e isso não é erro.
@@ -64,12 +68,11 @@ def segment_piece(
     - o `fixed_part_id` devolvido não estiver entre as partes fixas
       conhecidas de `piece_type`;
     - o mesmo `fixed_part_id` aparecer mais de uma vez na resposta;
-    - o `marcador` devolvido não for encontrado a partir da posição de busca
-      corrente, distinguindo na mensagem duas causas: o marcador não existe
-      em lugar nenhum do texto (o LLM o inventou) ou só existe antes do
-      segmento anterior (resposta fora da ordem textual, ou marcador repetido
-      que só ocorre pra trás). Falha alta e clara, nunca um segmento
-      inventado em silêncio; ou
+    - o `marcador` devolvido não tiver nenhuma ocorrência livre no texto:
+      ou o marcador não existe em lugar nenhum (o LLM o inventou), ou todas
+      as suas ocorrências já foram reivindicadas por partes anteriores da
+      resposta (ocorrências insuficientes). Falha alta e clara, nunca um
+      segmento inventado em silêncio; ou
     - a resolução produzir um segmento com início maior ou igual ao fim
       (checagem defensiva contra marcadores degenerados).
     """
@@ -115,7 +118,7 @@ def segment_piece(
     ids_validos = {parte.id for parte in piece_type.fixed_parts}
     ids_vistos: set[str] = set()
     resolvidos: list[tuple[str, int]] = []
-    busca_a_partir_de = 0
+    offsets_reivindicados: set[int] = set()
 
     for item in itens:
         if (
@@ -142,27 +145,27 @@ def segment_piece(
             )
         ids_vistos.add(fixed_part_id)
 
-        start = text.find(marcador, busca_a_partir_de)
-        if start == -1:
-            # Distingue duas falhas com causas bem diferentes: o marcador não
-            # existe em lugar nenhum do texto (o LLM o inventou) versus o
-            # marcador existe, mas só ANTES da posição de busca (resposta fora
-            # da ordem textual, ou marcador repetido que só ocorre pra trás).
-            if text.find(marcador) == -1:
+        # Busca do início do texto, pulando offsets já reivindicados por
+        # partes anteriores da resposta. A ordem da resposta não posiciona
+        # nada; só desempata ocorrências idênticas do mesmo marcador.
+        posicao = 0
+        while True:
+            start = text.find(marcador, posicao)
+            if start == -1:
                 raise IngestionError(
                     f"o marcador '{marcador}' devolvido pelo LLM para a parte "
-                    f"'{fixed_part_id}' não foi encontrado em nenhuma posição do texto da peça "
-                    "(marcador inventado pelo LLM)"
+                    f"'{fixed_part_id}' não tem nenhuma ocorrência livre no texto da peça "
+                    "(marcador inventado pelo LLM, ou com ocorrências insuficientes para "
+                    "todas as partes que o usam)"
                 )
-            raise IngestionError(
-                f"o marcador '{marcador}' devolvido pelo LLM para a parte '{fixed_part_id}' não "
-                f"foi encontrado a partir da posição {busca_a_partir_de} do texto; ele só ocorre "
-                "antes do segmento anterior (resposta fora de ordem em relação ao texto, ou "
-                "marcador repetido que só aparece pra trás)"
-            )
+            if start not in offsets_reivindicados:
+                break
+            posicao = start + 1
 
+        offsets_reivindicados.add(start)
         resolvidos.append((fixed_part_id, start))
-        busca_a_partir_de = start + 1
+
+    resolvidos.sort(key=lambda par: par[1])
 
     segmentos: list[Segmento] = []
     for indice, (fixed_part_id, start) in enumerate(resolvidos):

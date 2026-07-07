@@ -135,42 +135,45 @@ def test_segment_piece_marcador_inventado_levanta_ingestion_error_nomeando_marca
 
     with pytest.raises(IngestionError, match="MARCADOR_INEXISTENTE") as exc_info:
         segment_piece(texto, piece_type, area, fake)
-    # Caso distinto de "resposta fora de ordem": aqui o marcador não existe em
-    # lugar nenhum do texto, e a mensagem diz isso.
+    # O marcador não tem nenhuma ocorrência livre no texto (aqui, nenhuma
+    # ocorrência de jeito nenhum): a mensagem aponta o diagnóstico.
     assert "inventado" in str(exc_info.value)
 
 
-def test_segment_piece_resposta_fora_de_ordem_levanta_ingestion_error_com_posicao() -> None:
-    # O texto tem MARCADOR A antes de MARCADOR B, mas o LLM devolve os itens
-    # na ordem invertida. A busca só pra frente não encontra MARCADOR A depois
-    # do início de MARCADOR B: erro alto, com mensagem que aponta a posição da
-    # busca e a causa provável (resposta fora de ordem), não "marcador
-    # inventado" (o marcador EXISTE no texto, só que antes do segmento
-    # anterior).
+def test_segment_piece_resposta_fora_da_ordem_textual_resolve_e_ordena_por_offset() -> None:
+    # Modelado no achado real da rodada de avaliação: a parte listada
+    # primeiro na config (e portanto primeiro na resposta do LLM) aparece
+    # DEPOIS da outra no texto real. A resolução não depende da ordem da
+    # resposta: cada marcador é buscado a partir do início do texto e o
+    # resultado sai ordenado pelo offset real, não pela ordem da resposta.
     piece_type = _piece_type("parte_1", "parte_2")
     area = _area_sintetica(piece_type=piece_type)
 
-    texto = "MARCADOR A\nconteudo da parte a\nMARCADOR B\nconteudo da parte b"
+    bloco_b = "MARCADOR B\nconteudo da parte b\n"
+    bloco_a = "MARCADOR A\nconteudo da parte a"
+    texto = bloco_b + bloco_a
+
+    start_b = 0
+    start_a = len(bloco_b)
+    end_a = len(texto)
 
     fake = FakeProvider(
         {
             "Partes fixas:": (
                 '{"segmentos": ['
-                '{"fixed_part_id": "parte_2", "marcador": "MARCADOR B"}, '
-                '{"fixed_part_id": "parte_1", "marcador": "MARCADOR A"}'
+                '{"fixed_part_id": "parte_1", "marcador": "MARCADOR A"}, '
+                '{"fixed_part_id": "parte_2", "marcador": "MARCADOR B"}'
                 "]}"
             )
         }
     )
 
-    with pytest.raises(IngestionError, match="MARCADOR A") as exc_info:
-        segment_piece(texto, piece_type, area, fake)
-    mensagem = str(exc_info.value)
-    assert "posição" in mensagem
-    assert "fora de ordem" in mensagem
-    # O caso "marcador inventado" (ausente do texto inteiro) tem mensagem
-    # própria, que não deve aparecer aqui.
-    assert "inventado" not in mensagem
+    resultado = segment_piece(texto, piece_type, area, fake)
+
+    assert resultado == [
+        Segmento(fixed_part_id="parte_2", start=start_b, end=start_a),
+        Segmento(fixed_part_id="parte_1", start=start_a, end=end_a),
+    ]
 
 
 def test_segment_piece_fixed_part_id_desconhecido_levanta_ingestion_error() -> None:
@@ -272,6 +275,45 @@ def test_segment_piece_marcador_repetido_resolve_para_primeira_e_segunda_ocorren
     assert resultado == [
         Segmento(fixed_part_id="parte_1", start=start_1, end=start_2),
         Segmento(fixed_part_id="parte_2", start=start_2, end=end_2),
+    ]
+
+
+def test_segment_piece_marcador_identico_com_resposta_invertida_pula_offset_reivindicado() -> None:
+    # Duas partes com o MESMO texto de marcador, resposta listando parte_2
+    # antes de parte_1. O primeiro item da resposta (parte_2) reivindica a
+    # primeira ocorrência; o segundo item (parte_1) encontra a primeira
+    # ocorrência já reivindicada, pula pra próxima livre e fica com a
+    # segunda. Ambos resolvem sem erro e o resultado sai ordenado por offset.
+    piece_type = _piece_type("parte_1", "parte_2")
+    area = _area_sintetica(piece_type=piece_type)
+
+    marcador = "REPETIDO"
+    bloco_1 = marcador + "\ncorpo um\n"
+    bloco_2 = marcador + "\ncorpo dois"
+    texto = bloco_1 + bloco_2
+
+    start_1 = 0
+    start_2 = len(bloco_1)
+    end_2 = len(texto)
+
+    fake = FakeProvider(
+        {
+            "Partes fixas:": (
+                '{"segmentos": ['
+                '{"fixed_part_id": "parte_2", "marcador": "REPETIDO"}, '
+                '{"fixed_part_id": "parte_1", "marcador": "REPETIDO"}'
+                "]}"
+            )
+        }
+    )
+
+    resultado = segment_piece(texto, piece_type, area, fake)
+
+    # parte_2 veio primeiro na resposta, então reivindicou a primeira
+    # ocorrência (offset menor); parte_1 ficou com a segunda.
+    assert resultado == [
+        Segmento(fixed_part_id="parte_2", start=start_1, end=start_2),
+        Segmento(fixed_part_id="parte_1", start=start_2, end=end_2),
     ]
 
 
