@@ -13,7 +13,7 @@ from iajuridica_api.evalharness.matcher import (
     load_alias_map,
     match_theses,
 )
-from iajuridica_api.llm import FakeProvider
+from iajuridica_api.llm import FakeProvider, LLMResponse
 
 # Chave estável usada em todos os testes de estágio 2: o texto fixo do
 # prompt do judge, sempre presente e único por chamada nestes testes (um
@@ -207,6 +207,45 @@ def test_estagio2_indice_nao_residual_levanta_matchererror() -> None:
 
     with pytest.raises(MatcherError):
         match_theses(extraidas, gabarito, llm)
+
+
+class _RecordingProvider:
+    """Provider de teste que grava os prompts recebidos e devolve sempre a
+    mesma resposta canned. Usado para inspecionar o texto do prompt do judge."""
+
+    def __init__(self, resposta: str) -> None:
+        self._resposta = resposta
+        self.prompts: list[str] = []
+
+    def complete(
+        self,
+        *,
+        prompt: str,
+        model_alias: str,
+        max_tokens: int = 4096,
+        temperature: float = 0.0,
+    ) -> LLMResponse:
+        self.prompts.append(prompt)
+        return LLMResponse(text=self._resposta, input_tokens=1, output_tokens=1)
+
+
+def test_prompt_do_judge_contem_regra_de_muitos_pra_um() -> None:
+    # Caso real observado: várias extraídas finas correspondendo a UM item
+    # consolidado do gabarito. O prompt precisa instruir o judge a escolher
+    # só o melhor par e deixar as demais sem par, nas duas direções, sem
+    # nunca repetir índice. A validação 1:1 continua sendo a rede de
+    # segurança; esta é a instrução de comportamento.
+    llm = _RecordingProvider('{"pares": []}')
+    extraidas = [ExtractedThesis(titulo="tese residual a")]
+    gabarito = [_gabarito("tese gabarito completamente distinta")]
+
+    match_theses(extraidas, gabarito, llm)
+
+    assert len(llm.prompts) == 1
+    prompt = llm.prompts[0]
+    assert "melhor representa" in prompt
+    assert "SEM par" in prompt
+    assert "NUNCA repita um" in prompt
 
 
 def test_estagio2_judge_deixa_item_sem_par() -> None:

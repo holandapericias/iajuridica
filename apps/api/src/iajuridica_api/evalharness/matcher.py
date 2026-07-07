@@ -222,6 +222,12 @@ que redigidos de formas diferentes.
 Regras estritas:
 - Cada índice de extraída e cada índice de gabarito pode aparecer em NO \
 MÁXIMO um par (correspondência 1:1). Nunca reutilize um índice.
+- Se mais de uma tese extraída corresponder ao MESMO item do gabarito \
+(por exemplo, teses fragmentadas em subitens de um mesmo dispositivo \
+legal), escolha APENAS a que melhor representa o item (a mais completa \
+ou central) e deixe as demais SEM par. O mesmo vale na direção oposta: \
+se uma extraída corresponder a vários itens do gabarito, escolha apenas \
+o melhor item. NUNCA repita um índice, de nenhum dos lados.
 - Se não houver certeza de que duas teses são a mesma, NÃO as pareie. \
 Prefira deixar teses sem par (falso negativo) a parear teses diferentes \
 (falso positivo): a auditoria humana penaliza generosidade.
