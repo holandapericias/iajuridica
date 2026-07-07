@@ -1,4 +1,4 @@
-.PHONY: help install install-api install-web dev dev-api dev-web test test-api test-web lint typecheck clean
+.PHONY: help install install-api install-web dev dev-api dev-web test test-api test-web lint typecheck clean eval-ingestion
 
 help:
 	@echo "Targets disponíveis:"
@@ -14,6 +14,7 @@ help:
 	@echo "  lint            roda linters (ruff + eslint)"
 	@echo "  typecheck       roda mypy (api) + tsc --noEmit (web)"
 	@echo "  clean           remove artefatos (caches, .venv, node_modules, builds)"
+	@echo "  eval-ingestion  roda o runner de avaliação do pipeline de ingestão"
 
 install: install-api install-web
 
@@ -54,3 +55,6 @@ clean:
 	rm -rf apps/api/.venv apps/api/.pytest_cache apps/api/.mypy_cache apps/api/.ruff_cache
 	rm -rf apps/api/src/*.egg-info apps/api/build apps/api/dist
 	rm -rf apps/web/.next apps/web/node_modules node_modules
+
+eval-ingestion:
+	cd apps/api && .venv/Scripts/python -m iajuridica_api.evalharness run $(ARGS)

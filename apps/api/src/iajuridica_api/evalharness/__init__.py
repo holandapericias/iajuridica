@@ -14,6 +14,8 @@ from .matcher import (
     load_alias_map,
     match_theses,
 )
+from .metrics import PieceMetrics, RunReport, compute_report
+from .runner import run_eval
 
 __all__ = [
     "CorpusError",
@@ -23,9 +25,13 @@ __all__ = [
     "GabaritoTese",
     "MatchResult",
     "MatcherError",
+    "PieceMetrics",
+    "RunReport",
     "check_corpus_consistency",
+    "compute_report",
     "load_alias_map",
     "load_corpus",
     "load_gabaritos",
     "match_theses",
+    "run_eval",
 ]

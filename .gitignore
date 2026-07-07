@@ -50,5 +50,8 @@ npm-debug.log*
 # Test fixtures com material cliente (nunca commitar peças reais)
 tests/fixtures/ingestion/private/
 
+# Saída do runner de avaliação (evalharness): relatórios e cache de LLM
+apps/api/.eval_out/
+
 # Claude Code / tooling local
 .claude/settings.local.json
