@@ -503,6 +503,7 @@ def link_jurisprudence(teses: list[TeseCandidata], area: AreaConfig,
 ```
 
 - A passada LLM é uma chamada por peça (batch dos candidatos), não por citação. Nas peças de formato sujo (016), o regex vai perder; o prompt recebe também 200 chars de contexto em volta de padrões parciais (`[Ss][úu]?mula` sem número claro) pra recuperar formato quebrado.
+- **Pré-requisito obrigatório (revisão da Stephanie, 2026-07-07): ANTES de medir qualquer vinculação contra o corpus, resolver os minors de regex registrados na revisão da Tarefa 2** (padrões sem `\b` inicial, comprovado que `IN` casa dentro de "BOLETIN"; padrão de RR capturando pontuação final; revisar o padrão de `acordao_trt`, nunca exercitado contra formato do gabarito). Medir vinculação com regex furada produz número mentiroso. A lista viva está em `.superpowers/sdd/progress.md`.
 
 - [ ] TDD (regex puro sem LLM em casos canônicos: "Súmula 331 TST", "OJ 415 SDI-1", "Tema 1046 STF"; e offline do fluxo com Fake), verde, commit (`feat(ingestion): extracao e vinculacao de jurisprudencia`)
 
