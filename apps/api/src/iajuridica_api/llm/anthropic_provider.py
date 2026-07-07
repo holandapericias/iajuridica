@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import os
+from typing import TYPE_CHECKING
 
 import anthropic
 
 from .errors import LLMConfigError
 from .provider import LLMResponse
+
+if TYPE_CHECKING:
+    from .provider import LLMProvider
 
 
 def _env_var_name(model_alias: str) -> str:
@@ -74,3 +78,9 @@ class AnthropicProvider:
         self.usage_total["input_tokens"] += input_tokens
         self.usage_total["output_tokens"] += output_tokens
         return LLMResponse(text=text, input_tokens=input_tokens, output_tokens=output_tokens)
+
+
+if TYPE_CHECKING:
+    # Verificação estática (mypy): AnthropicProvider satisfaz o Protocol LLMProvider.
+    def _conformidade_com_protocolo(provider: AnthropicProvider) -> LLMProvider:
+        return provider

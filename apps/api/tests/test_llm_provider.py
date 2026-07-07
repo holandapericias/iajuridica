@@ -111,6 +111,48 @@ def test_caching_provider_cria_cache_dir_se_nao_existir(tmp_path: Path) -> None:
     assert cache_dir.is_dir()
 
 
+def test_caching_provider_arquivo_corrompido_vira_miss_e_e_reparado(tmp_path: Path) -> None:
+    fake = FakeProvider({"classifique": "resultado"})
+    cache_dir = tmp_path / "cache"
+    cache = CachingProvider(fake, cache_dir=cache_dir)
+
+    cache.complete(prompt="classifique isto", model_alias="modelo-x")
+    arquivos = list(cache_dir.glob("*.json"))
+    assert len(arquivos) == 1
+    arquivo = arquivos[0]
+
+    # JSON inválido (ex.: crash no meio da escrita) deve virar cache miss
+    arquivo.write_text("{lixo corrompido sem fechar", encoding="utf-8")
+    usage_antes = dict(fake.usage_total)
+    resp = cache.complete(prompt="classifique isto", model_alias="modelo-x")
+    assert resp.text == "resultado"
+    assert fake.usage_total != usage_antes  # inner foi chamado de novo
+    conteudo = json.loads(arquivo.read_text(encoding="utf-8"))
+    assert conteudo["text"] == "resultado"  # arquivo consertado
+
+    # JSON válido mas com schema errado (ex.: LLMResponse mudou) também é miss
+    arquivo.write_text('{"campo_que_nao_existe": 1}', encoding="utf-8")
+    usage_antes = dict(fake.usage_total)
+    resp = cache.complete(prompt="classifique isto", model_alias="modelo-x")
+    assert resp.text == "resultado"
+    assert fake.usage_total != usage_antes
+    conteudo = json.loads(arquivo.read_text(encoding="utf-8"))
+    assert conteudo["text"] == "resultado"
+
+
+def test_caching_provider_temperatura_int_e_float_geram_mesma_chave(tmp_path: Path) -> None:
+    fake = FakeProvider({"classifique": "resultado"})
+    cache_dir = tmp_path / "cache"
+    cache = CachingProvider(fake, cache_dir=cache_dir)
+
+    cache.complete(prompt="classifique isto", model_alias="modelo-x", temperature=0)
+    usage_apos_primeira = dict(fake.usage_total)
+    cache.complete(prompt="classifique isto", model_alias="modelo-x", temperature=0.0)
+
+    assert fake.usage_total == usage_apos_primeira  # segunda foi cache hit
+    assert len(list(cache_dir.glob("*.json"))) == 1
+
+
 # ---------- AnthropicProvider ----------
 
 
@@ -138,9 +180,16 @@ def test_parse_json_block_bloco_com_fence() -> None:
 def test_parse_json_block_com_prosa_ao_redor() -> None:
     texto = (
         "O resultado da análise é o seguinte objeto: "
-        '{"piece_type_id": "peticao_inicial"} conforme solicitado.'
+        '{"piece_type_id": "tipo_x"} conforme solicitado.'
     )
-    assert parse_json_block(texto) == {"piece_type_id": "peticao_inicial"}
+    assert parse_json_block(texto) == {"piece_type_id": "tipo_x"}
+
+
+def test_parse_json_block_fence_dentro_de_string_nao_engana() -> None:
+    # JSON cru cujo valor de string contém um fence: o objeto inteiro deve
+    # vencer, não o conteúdo do fence embutido.
+    texto = '{"md": "veja ```json {} ``` acima", "a": 1}'
+    assert parse_json_block(texto) == {"md": "veja ```json {} ``` acima", "a": 1}
 
 
 def test_parse_json_block_repara_virgula_pendurada() -> None:

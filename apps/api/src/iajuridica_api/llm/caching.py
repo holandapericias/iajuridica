@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+from pydantic import ValidationError
 
 from .provider import LLMProvider, LLMResponse
 
@@ -29,12 +33,15 @@ class CachingProvider:
     def _cache_key(
         self, *, model_alias: str, prompt: str, max_tokens: int, temperature: float
     ) -> str:
+        # int() e float() normalizam a representação no JSON canônico:
+        # temperature=0 (int) e temperature=0.0 (float) precisam gerar a mesma
+        # chave, senão viram cache miss espúrio.
         canonico = json.dumps(
             {
                 "model_alias": model_alias,
                 "prompt": prompt,
-                "max_tokens": max_tokens,
-                "temperature": temperature,
+                "max_tokens": int(max_tokens),
+                "temperature": float(temperature),
             },
             sort_keys=True,
             ensure_ascii=False,
@@ -60,8 +67,14 @@ class CachingProvider:
         )
         path = self._cache_path(key)
         if path.is_file():
-            dados = json.loads(path.read_text(encoding="utf-8"))
-            return LLMResponse.model_validate(dados)
+            # Arquivo corrompido (crash no meio da escrita) ou com schema
+            # antigo (LLMResponse mudou) é tratado como cache miss: a escrita
+            # abaixo sobrescreve o arquivo ruim, o cache se auto-conserta.
+            try:
+                dados = json.loads(path.read_text(encoding="utf-8"))
+                return LLMResponse.model_validate(dados)
+            except (json.JSONDecodeError, ValidationError):
+                pass
 
         resposta = self._inner.complete(
             prompt=prompt,
@@ -69,7 +82,17 @@ class CachingProvider:
             max_tokens=max_tokens,
             temperature=temperature,
         )
-        path.write_text(resposta.model_dump_json(), encoding="utf-8")
+        # Escrita atômica: temp no mesmo diretório + os.replace, para que um
+        # crash no meio da escrita nunca deixe JSON truncado no path final.
+        tmp_path = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+        tmp_path.write_text(resposta.model_dump_json(), encoding="utf-8")
+        os.replace(tmp_path, path)
         self.usage_total["input_tokens"] += resposta.input_tokens
         self.usage_total["output_tokens"] += resposta.output_tokens
         return resposta
+
+
+if TYPE_CHECKING:
+    # Verificação estática (mypy): CachingProvider satisfaz o Protocol LLMProvider.
+    def _conformidade_com_protocolo(provider: CachingProvider) -> LLMProvider:
+        return provider

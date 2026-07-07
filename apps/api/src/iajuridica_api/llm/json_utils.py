@@ -11,17 +11,11 @@ _TRAILING_COMMA_RE = re.compile(r",(\s*[}\]])")
 _TAMANHO_TRECHO = 200
 
 
-def _extrair_candidato(text: str) -> str:
+def _varredura_balanceada(text: str) -> str:
     """
-    Isola o trecho de `text` mais provável de conter JSON: o conteúdo de um
-    bloco cercado por crase tripla (```json ... ```), se existir; senão, o
-    trecho entre o primeiro '{' ou '[' e seu fechamento balanceado (ignorando
-    chaves/colchetes dentro de strings).
+    Isola o trecho entre o primeiro '{' ou '[' de `text` e seu fechamento
+    balanceado (ignorando chaves/colchetes dentro de strings).
     """
-    fence_match = _FENCE_RE.search(text)
-    if fence_match:
-        return fence_match.group(1).strip()
-
     start = None
     for i, ch in enumerate(text):
         if ch in "{[":
@@ -72,19 +66,34 @@ def parse_json_block(text: str) -> Any:
     reparo (remoção de vírgula pendurada). Se mesmo assim não for JSON válido,
     levanta `LLMJsonError` com um trecho truncado do texto problemático. Não
     há nova consulta ao LLM aqui -- isso é política de quem chama.
-    """
-    candidato = _extrair_candidato(text)
-    try:
-        return json.loads(candidato)
-    except json.JSONDecodeError:
-        pass
 
-    reparado = _reparar(candidato)
-    try:
-        return json.loads(reparado)
-    except json.JSONDecodeError as exc:
-        trecho = text[:_TAMANHO_TRECHO]
-        raise LLMJsonError(
-            f"não foi possível extrair JSON válido da resposta do LLM: {exc}. "
-            f"Trecho (primeiros {_TAMANHO_TRECHO} caracteres): {trecho!r}"
-        ) from exc
+    Ordem dos candidatos: (1) o texto inteiro como JSON cru -- assim JSON cru
+    que contenha um fence dentro de um valor de string não é mutilado pelo
+    regex de fence; (2) o conteúdo do primeiro fence; (3) a varredura
+    balanceada a partir do primeiro '{' ou '['. Só depois de todos falharem
+    vem a passada única de reparo sobre os mesmos candidatos.
+    """
+    candidatos = [text.strip()]
+    fence_match = _FENCE_RE.search(text)
+    if fence_match:
+        candidatos.append(fence_match.group(1).strip())
+    candidatos.append(_varredura_balanceada(text))
+
+    ultimo_erro: json.JSONDecodeError | None = None
+    for candidato in candidatos:
+        try:
+            return json.loads(candidato)
+        except json.JSONDecodeError as exc:
+            ultimo_erro = exc
+
+    for candidato in candidatos:
+        try:
+            return json.loads(_reparar(candidato))
+        except json.JSONDecodeError as exc:
+            ultimo_erro = exc
+
+    trecho = text[:_TAMANHO_TRECHO]
+    raise LLMJsonError(
+        f"não foi possível extrair JSON válido da resposta do LLM: {ultimo_erro}. "
+        f"Trecho (primeiros {_TAMANHO_TRECHO} caracteres): {trecho!r}"
+    ) from ultimo_erro
