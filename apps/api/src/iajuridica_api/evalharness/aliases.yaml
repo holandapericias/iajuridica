@@ -1,0 +1,18 @@
+# Tabela de aliases do estágio determinístico do matcher de avaliação
+# (evalharness/matcher.py). Cada entrada mapeia variantes textuais
+# conhecidas a um nome canônico; o matcher normaliza (minúsculas, sem
+# acento, sem pontuação, espaços colapsados) os dois lados antes de
+# comparar, então as strings abaixo não precisam estar pré-normalizadas.
+#
+# Formato:
+#
+#   aliases:
+#     - canonico: "nome canonico da tese"
+#       variantes: ["variante 1", "variante 2"]
+#
+# Começa vazia de propósito: cresce a partir de achados da auditoria
+# humana do estágio 2 (judge, Tarefa 12), não de suposições sobre o
+# corpus. Nunca copiar nomes canônicos de gabaritos.json para cá: isso
+# enviesaria a métrica que o matcher existe para medir. Ver
+# docs/decisions/2026-07-07-adr-003-matcher-eval-dois-estagios.md.
+aliases: []
