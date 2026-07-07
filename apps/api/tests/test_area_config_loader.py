@@ -311,6 +311,43 @@ def test_falha_quando_jurisprudence_source_regex_invalida(tmp_path: Path) -> Non
         load_area(area_dir)
 
 
+# Prompts iniciais do pipeline de ingestão (Tarefa 3). Placeholders `<<token>>`
+# conforme decisão da Tarefa 3 registrada em .superpowers/sdd/interfaces.md
+# (não usamos str.format porque os prompts contêm exemplos JSON literais).
+PROMPT_KEYS_ESPERADOS = {
+    "classify_piece",
+    "extract_piece_structure",
+    "extract_theses",
+    "extract_jurisprudence",
+    "group_theses",
+}
+
+PLACEHOLDERS_POR_PROMPT = {
+    "classify_piece": ["<<tipos_de_peca>>", "<<inicio_do_texto>>"],
+    "extract_piece_structure": ["<<partes_fixas>>", "<<texto>>"],
+    "extract_theses": ["<<rotulo_da_parte>>", "<<texto_da_parte>>"],
+    "extract_jurisprudence": ["<<fontes>>", "<<candidatos>>"],
+    "group_theses": ["<<pares>>"],
+}
+
+
+def test_trabalhista_tem_os_cinco_prompts_iniciais(real_areas_root: Path) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    assert set(cfg.prompts) == PROMPT_KEYS_ESPERADOS
+    for nome, conteudo in cfg.prompts.items():
+        assert conteudo.strip() != "", f"prompt {nome} está vazio"
+
+
+@pytest.mark.parametrize("prompt_nome", sorted(PLACEHOLDERS_POR_PROMPT))
+def test_prompt_real_contem_seus_placeholders_esperados(
+    real_areas_root: Path, prompt_nome: str
+) -> None:
+    cfg = load_area_by_slug("trabalhista", areas_root=real_areas_root)
+    conteudo = cfg.prompts[prompt_nome]
+    for placeholder in PLACEHOLDERS_POR_PROMPT[prompt_nome]:
+        assert placeholder in conteudo, f"{prompt_nome} não contém {placeholder}"
+
+
 def _area_yaml_minimo() -> str:
     return (
         "id: trabalhista\n"
