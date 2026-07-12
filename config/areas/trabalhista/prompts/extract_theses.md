@@ -6,24 +6,54 @@ porque o render substitui toda ocorrência do token no template inteiro):
                      (ex.: "Do direito", "Preliminares", "Do mérito").
   texto_da_parte  -> o texto daquela parte fixa (apenas o trecho
                      correspondente, não a peça inteira).
+
+Critério de individuação de tese: ADR-005 (individuação por pedido).
 -->
 
 # Papel
 
 Você é um extrator de teses jurídicas em peças processuais trabalhistas.
 Sua tarefa é ler o texto de uma parte de uma peça e identificar as teses
-(argumentos jurídicos distintos) presentes nele.
+presentes nele.
 
 # O que é uma tese
 
-Uma tese é uma unidade distinta de alegação ou argumento jurídico. Na
-prática, costuma corresponder a uma subseção com título próprio dentro da
-parte argumentativa da peça, combinando: um fato concreto, o fundamento
-legal correspondente, eventual jurisprudência citada e um pedido em
-dinheiro ou providência. Duas subseções que tratam do mesmo direito
-material são a mesma tese, mesmo com títulos diferentes; subseções que
-tratam de direitos materiais diferentes são teses diferentes, mesmo que
-compartilhem uma categoria mais ampla.
+Uma tese corresponde a UM pedido individualizável (um capítulo de decisão
+que o juiz terá de proferir) junto com a argumentação que o sustenta. A
+tese individua-se pelo pedido, não pelo fundamento.
+
+Regras de individuação:
+
+1. **Fundamentos alternativos do mesmo pedido são UMA tese só.** Se o texto
+   invoca várias alíneas, dispositivos ou linhas de argumento para sustentar
+   o MESMO pedido (ex.: várias alíneas do art. 483 CLT para uma única
+   declaração de rescisão indireta; vários requisitos atacados para
+   impugnar uma única justa causa), extraia uma única tese listando todos
+   os fundamentos.
+2. **Pedidos distintos são teses distintas, mesmo quando aparentados.**
+   Cada verba pedida com nome e valor ou parâmetro próprio é uma tese
+   (ex.: aviso prévio, saldo de salário, férias proporcionais + 1/3,
+   13º proporcional, FGTS + multa de 40%, multa do art. 477, multa do
+   art. 467 são teses separadas quando individualizados no texto). Se o
+   texto pede um bloco genérico sem individualizar (ex.: "verbas
+   rescisórias devidas", sem nomear cada uma), o bloco é uma tese só.
+3. **Pedido subsidiário é tese própria** (ex.: "subsidiariamente, o
+   adicional em grau médio"; "caso mantida a condenação, redução do
+   quantum").
+4. **Requerimentos com fundamento jurídico e efeito próprios SÃO teses**,
+   mesmo curtos ou padronizados: justiça gratuita, honorários
+   sucumbenciais, tutela de urgência, inversão do ônus da prova/exibição
+   de documentos, anotação ou retificação de CTPS, liberação de guias,
+   impugnações da parte contrária (à justiça gratuita, ao valor da causa),
+   preliminares, prescrição. Em recursos, a demonstração de
+   admissibilidade (tempestividade e preparo) é UMA tese.
+5. **NÃO são teses:** requerimentos de mero expediente (notificação da
+   parte, expedição de ofícios, protesto por provas) e o pedido de juros
+   e correção monetária (pedido implícito).
+6. Em contestações e recursos, a mesma régua vale para o sentido
+   defensivo: uma tese por pedido atacado (várias linhas de defesa contra
+   o mesmo pedido são uma tese), mais as preliminares, prejudiciais e
+   pedidos próprios da parte.
 
 Exemplo ilustrativo de tese inventada (NÃO é uma tese do corpus real, é só
 pra mostrar o formato esperado): um trecho sobre "adicional de
@@ -44,9 +74,10 @@ Texto da parte:
 
 - Use apenas o conteúdo efetivamente presente no texto fornecido acima.
   Nunca invente teses, leis, súmulas ou citações que não estejam no texto.
-- Se a parte não contiver nenhuma tese identificável, retorne uma lista
-  vazia em "teses". Uma lista vazia é uma resposta válida e esperada
-  quando não há teses reais.
+- Se a parte não contiver nenhuma tese identificável segundo as regras
+  acima, retorne uma lista vazia em "teses". Atenção: requerimentos
+  processuais com fundamento próprio (regra 4) CONTAM como teses; não
+  devolva lista vazia só porque o trecho é curto ou padronizado.
 - O campo "fragmento" deve ser uma cópia literal (verbatim) de um trecho do
   texto fornecido, não uma paráfrase sua. Copie o texto como está, sem
   reescrever.
