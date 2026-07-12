@@ -45,8 +45,7 @@
       {"nome": "Multa art. 477 CLT", "categoria": "multas", "fundamento_legal": ["art. 477 §6º CLT", "art. 477 §8º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Justiça gratuita", "categoria": "pedido_acessorio", "fundamento_legal": ["arts. 98-99 CPC", "art. 790 §4º CLT", "Lei 1.060/50", "Lei 7.115/83", "art. 5º LXXIV CF/88"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Liberação de guias FGTS e seguro-desemprego", "categoria": "pedido_acessorio", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 389 TST"], "tem_calculo_monetario": false},
-      {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
-      {"nome": "Juros e correção monetária", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 879 §7º CLT"], "jurisprudencia_citada": ["Súmula 200 TST", "Súmula 381 TST"], "tem_calculo_monetario": false}
+      {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true}
     ]
   },
   "002": {
@@ -56,15 +55,14 @@
     "teses_esperadas": [
       {"nome": "Adicional de periculosidade", "categoria": "periculosidade", "fundamento_legal": ["art. 193 CLT", "art. 193 §1º CLT", "NR-16 item 16.6 e Anexo 2"], "jurisprudencia_citada": ["Súmula 364 TST", "Súmula 132 TST"], "tem_calculo_monetario": true},
       {"nome": "Reflexos do adicional de periculosidade", "categoria": "periculosidade", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 132 TST"], "tem_calculo_monetario": true},
-      {"nome": "Horas extras (50%) e reflexos", "categoria": "horas_extras", "fundamento_legal": ["art. 7º XIII CF/88", "art. 7º XVI CF/88", "art. 58 CLT", "art. 59 CLT"], "jurisprudencia_citada": ["Súmula 85 TST", "Súmula 146 TST"], "tem_calculo_monetario": true},
+      {"nome": "Horas extras (50%)", "categoria": "horas_extras", "fundamento_legal": ["art. 7º XIII CF/88", "art. 7º XVI CF/88", "art. 58 CLT", "art. 59 CLT"], "jurisprudencia_citada": ["Súmula 85 TST"], "tem_calculo_monetario": true},
+      {"nome": "Reflexos das horas extras", "categoria": "reflexos", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 146 TST", "Súmula 172 TST"], "tem_calculo_monetario": false},
       {"nome": "Intervalo intrajornada suprimido", "categoria": "jornada", "fundamento_legal": ["art. 71 caput CLT", "art. 71 §4º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
-      {"nome": "DSR em dobro sobre horas extras", "categoria": "horas_extras", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 146 TST", "Súmula 172 TST"], "tem_calculo_monetario": false},
       {"nome": "Diferenças de verbas rescisórias por integração", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 60 TST", "Súmula 132 TST", "Súmula 264 TST"], "tem_calculo_monetario": true},
       {"nome": "Justiça gratuita", "categoria": "pedido_acessorio", "fundamento_legal": ["arts. 98-99 CPC", "art. 790 §3º CLT", "art. 790 §4º CLT", "Lei 1.060/50", "art. 5º LXXIV CF/88"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Inconstitucionalidade dos arts. 790-B e 791-A §4º CLT", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 790-B CLT", "art. 791-A §4º CLT", "art. 5º XXXV CF/88", "art. 5º LXXIV CF/88"], "jurisprudencia_citada": ["ADI 5766 STF", "Enunciado 100 Anamatra"], "tem_calculo_monetario": false},
       {"nome": "Inversão do ônus probatório por não exibição de documentos", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 396 CPC", "art. 400 CPC"], "jurisprudencia_citada": ["Súmula 338 TST"], "tem_calculo_monetario": false},
-      {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
-      {"nome": "Juros e correção monetária", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 879 CLT"], "jurisprudencia_citada": ["Súmula 200 TST", "Súmula 381 TST"], "tem_calculo_monetario": false}
+      {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true}
     ]
   },
   "003": {
@@ -91,8 +89,7 @@
     "qualidade_redacional": "bom",
     "peca_relacionada": "003",
     "teses_esperadas": [
-      {"nome": "Tempestividade do recurso", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 895 I CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Preparo recursal (custas e depósito)", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 899 §1º CLT", "art. 899 §4º CLT", "IN 3/1993 TST"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "Admissibilidade do recurso (tempestividade e preparo)", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 895 I CLT", "art. 899 §1º CLT", "art. 899 §4º CLT", "IN 3/1993 TST"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Reforma quanto ao adicional de periculosidade", "categoria": "periculosidade", "natureza": "razao_recursal", "fundamento_legal": ["NR-16 Anexo 2", "art. 5º II CF/88"], "jurisprudencia_citada": ["Súmula 364 TST"], "tem_calculo_monetario": false},
       {"nome": "Pedido subsidiário: limitação do adicional ao tempo de uso do tanque suplementar", "categoria": "periculosidade", "natureza": "razao_recursal_subsidiaria", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Reforma quanto às horas extras (validade do banco de horas)", "categoria": "horas_extras", "natureza": "razao_recursal", "fundamento_legal": ["art. 7º XXVI CF/88"], "jurisprudencia_citada": ["Tema 1046 STF (ARE 1121633)"], "tem_calculo_monetario": false},
@@ -154,8 +151,7 @@
       {"nome": "Diferenças de verbas rescisórias por integração", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Intervalo intrajornada suprimido", "categoria": "jornada", "fundamento_legal": ["art. 71 caput CLT", "art. 71 §4º CLT"], "jurisprudencia_citada": ["Súmula 437 TST (parcialmente superada pela Reforma Trabalhista)"], "tem_calculo_monetario": true},
       {"nome": "Justiça gratuita", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 790 §3º CLT", "art. 790 §4º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
-      {"nome": "Juros e correção monetária", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 879 §7º CLT"], "jurisprudencia_citada": ["Súmula 200 TST", "Súmula 381 TST"], "tem_calculo_monetario": false}
+      {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true}
     ]
   },
   "008": {
@@ -233,8 +229,7 @@
     "peca_orfa": true,
     "_observacao_orfa": "inicial sem contestação correspondente — cliente subiu apenas a inicial",
     "teses_esperadas": [
-      {"nome": "Nulidade do contrato PJ (pejotização fraudulenta)", "categoria": "vinculo", "fundamento_legal": ["art. 9º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Reconhecimento do vínculo de emprego (primazia da realidade)", "categoria": "vinculo", "fundamento_legal": ["art. 3º CLT", "art. 442 CLT", "art. 9º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Reconhecimento do vínculo de emprego (nulidade da pejotização, primazia da realidade)", "categoria": "vinculo", "fundamento_legal": ["art. 3º CLT", "art. 9º CLT", "art. 442 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Anotação retroativa da CTPS", "categoria": "pedido_acessorio", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "13º salários integrais (4 períodos)", "categoria": "verbas_rescisorias", "fundamento_legal": ["Lei 4.090/1962"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Férias + 1/3 (4 períodos)", "categoria": "verbas_rescisorias", "fundamento_legal": ["art. 129 CLT", "art. 130 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
@@ -246,7 +241,6 @@
       {"nome": "Férias proporcionais + 1/3", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Multa art. 477 CLT", "categoria": "multas", "fundamento_legal": ["art. 477 §8º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Multa art. 467 CLT", "categoria": "multas", "fundamento_legal": ["art. 467 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
-      {"nome": "Recolhimento previdenciário retroativo", "categoria": "pedido_acessorio", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Justiça gratuita", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 790 §3º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true}
     ]
@@ -261,8 +255,7 @@
       {"nome": "Limitação dos valores aos quanta dos pedidos", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": ["art. 840 §1º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Impugnação ao valor da causa", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Prescrição quinquenal", "categoria": "prejudicial_merito", "natureza": "defensiva", "fundamento_legal": ["art. 7º XXIX CF/88", "art. 11 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Terceirização lícita", "categoria": "vinculo", "natureza": "defensiva", "fundamento_legal": ["Lei 13.429/2017"], "jurisprudencia_citada": ["Tema 725 STF (ADPF 324, RE 958.252)"], "tem_calculo_monetario": false},
-      {"nome": "Inexistência de subordinação direta à tomadora", "categoria": "vinculo", "natureza": "defensiva", "fundamento_legal": ["art. 3º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Improcedência do vínculo direto (terceirização lícita, sem subordinação à tomadora)", "categoria": "vinculo", "natureza": "defensiva", "fundamento_legal": ["Lei 13.429/2017", "art. 3º CLT"], "jurisprudencia_citada": ["Tema 725 STF (ADPF 324, RE 958.252)"], "tem_calculo_monetario": false},
       {"nome": "Inexistência de diferenças salariais (funções distintas)", "categoria": "diferencas_salariais", "natureza": "defensiva", "fundamento_legal": ["art. 461 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Subsidiária: responsabilidade subsidiária apenas se inadimplente a empregadora", "categoria": "vinculo", "natureza": "defensiva_subsidiaria", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 331 IV TST", "Súmula 331 VI TST"], "tem_calculo_monetario": false},
       {"nome": "Impugnação à justiça gratuita", "categoria": "pedido_acessorio", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
@@ -274,11 +267,14 @@
     "rito": "sumarissimo",
     "qualidade_redacional": "bom",
     "teses_esperadas": [
-      {"nome": "DSR em dobro (domingos sem compensação)", "categoria": "horas_extras", "fundamento_legal": ["art. 7º XV CF/88", "Lei 605/1949 art. 9º"], "jurisprudencia_citada": ["Súmula 146 TST"], "tem_calculo_monetario": true},
+      {"nome": "DSR em dobro (domingos sem compensação)", "categoria": "horas_extras", "fundamento_legal": ["art. 7º XV CF/88", "Lei 605/1949 art. 9º"], "jurisprudencia_citada": ["Súmula 146 TST", "Súmula 85 IV TST"], "tem_calculo_monetario": true},
       {"nome": "Horas extras (50%) sobre jornadas em domingos", "categoria": "horas_extras", "fundamento_legal": ["art. 7º XVI CF/88", "art. 59 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Reflexos das horas extras", "categoria": "reflexos", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 172 TST"], "tem_calculo_monetario": true},
-      {"nome": "Invalidade de eventual escala de compensação", "categoria": "horas_extras", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 85 IV TST"], "tem_calculo_monetario": false},
-      {"nome": "Verbas rescisórias clássicas", "categoria": "verbas_rescisorias", "fundamento_legal": ["Lei 12.506/2011"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "Aviso prévio indenizado proporcional", "categoria": "verbas_rescisorias", "fundamento_legal": ["Lei 12.506/2011"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "Saldo de salário", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "Férias proporcionais + 1/3", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "13º salário proporcional", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "FGTS rescisório e multa de 40%", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Multa art. 477 CLT", "categoria": "multas", "fundamento_legal": ["art. 477 §8º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Justiça gratuita", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 790 §3º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true}
@@ -289,11 +285,12 @@
     "rito": "ordinario",
     "qualidade_redacional": "bom",
     "teses_esperadas": [
-      {"nome": "Rescisão indireta — exigência de serviços superiores às forças (alínea a)", "categoria": "rescisao_indireta", "fundamento_legal": ["art. 483 a CLT", "NR-17"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Rescisão indireta — mora salarial reiterada (alínea d)", "categoria": "rescisao_indireta", "fundamento_legal": ["art. 483 d CLT", "art. 459 §1º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Rescisão indireta — redução salarial unilateral (alínea d)", "categoria": "rescisao_indireta", "fundamento_legal": ["art. 483 d CLT", "art. 7º VI CF/88", "art. 468 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Rescisão indireta — ofensas à honra (alínea e)", "categoria": "rescisao_indireta", "fundamento_legal": ["art. 483 e CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Verbas rescisórias (como dispensa imotivada)", "categoria": "verbas_rescisorias", "fundamento_legal": ["Lei 12.506/2011"], "jurisprudencia_citada": ["Súmula 380 TST"], "tem_calculo_monetario": true},
+      {"nome": "Rescisão indireta (art. 483 CLT)", "categoria": "rescisao_indireta", "fundamento_legal": ["art. 483 a CLT", "art. 483 d CLT", "art. 483 e CLT", "art. 459 §1º CLT", "art. 468 CLT", "art. 7º VI CF/88", "NR-17"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Aviso prévio indenizado proporcional", "categoria": "verbas_rescisorias", "fundamento_legal": ["Lei 12.506/2011"], "jurisprudencia_citada": ["Súmula 380 TST"], "tem_calculo_monetario": true},
+      {"nome": "Saldo de salário", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "13º salário proporcional", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "Férias proporcionais + 1/3", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "FGTS rescisório e multa de 40%", "categoria": "verbas_rescisorias", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Multa art. 477 CLT", "categoria": "multas", "fundamento_legal": ["art. 477 §8º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Multa art. 467 CLT", "categoria": "multas", "fundamento_legal": ["art. 467 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Diferenças salariais por redução irregular", "categoria": "diferencas_salariais", "fundamento_legal": ["art. 7º VI CF/88", "art. 468 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
@@ -327,8 +324,7 @@
       {"nome": "Limitação dos valores aos quanta dos pedidos", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": ["art. 840 §1º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Impugnação ao valor da causa", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Prescrição quinquenal", "categoria": "prejudicial_merito", "natureza": "defensiva", "fundamento_legal": ["art. 7º XXIX CF/88", "art. 11 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Negativa de insalubridade em grau máximo (RSU comum)", "categoria": "insalubridade", "natureza": "defensiva", "fundamento_legal": ["NR-15 Anexo 14", "RDC ANVISA 222/2018", "Resolução CONAMA 358/2005"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "EPI eficaz fornecido", "categoria": "insalubridade", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 80 TST"], "tem_calculo_monetario": false},
+      {"nome": "Negativa de insalubridade em grau máximo (RSU comum, EPI eficaz)", "categoria": "insalubridade", "natureza": "defensiva", "fundamento_legal": ["NR-15 Anexo 14", "RDC ANVISA 222/2018", "Resolução CONAMA 358/2005"], "jurisprudencia_citada": ["Súmula 80 TST"], "tem_calculo_monetario": false},
       {"nome": "Negativa de periculosidade (sem hipótese legal)", "categoria": "periculosidade", "natureza": "defensiva", "fundamento_legal": ["NR-16", "Lei 12.740/2012"], "jurisprudencia_citada": ["Súmula 364 TST"], "tem_calculo_monetario": false},
       {"nome": "Inexistência de horas extras habituais", "categoria": "horas_extras", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Regularidade do intervalo intrajornada", "categoria": "jornada", "natureza": "defensiva", "fundamento_legal": ["art. 71 §4º CLT"], "jurisprudencia_citada": ["Súmula 437 TST (parcialmente superada pela Reforma Trabalhista)"], "tem_calculo_monetario": false},
@@ -362,11 +358,8 @@
     "teses_esperadas": [
       {"nome": "Limitação dos valores aos quanta dos pedidos", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": ["art. 840 §1º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Impugnação ao valor da causa", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Negativa de exigência de serviços superiores às forças", "categoria": "rescisao_indireta", "natureza": "defensiva", "fundamento_legal": ["art. 483 a CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Negativa de mora salarial reiterada", "categoria": "rescisao_indireta", "natureza": "defensiva", "fundamento_legal": ["art. 483 d CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Negativa de redução salarial (alegado ajuste por ACT)", "categoria": "rescisao_indireta", "natureza": "defensiva", "fundamento_legal": ["art. 7º VI CF/88", "art. 7º XXVI CF/88"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Negativa de ofensas (chamada de atenção isolada)", "categoria": "rescisao_indireta", "natureza": "defensiva", "fundamento_legal": ["art. 483 e CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Perdão tácito", "categoria": "rescisao_indireta", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Improcedência da rescisão indireta (negativas das alíneas e perdão tácito)", "categoria": "rescisao_indireta", "natureza": "defensiva", "fundamento_legal": ["art. 483 a CLT", "art. 483 d CLT", "art. 483 e CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Inexistência de redução salarial irregular (ajuste por ACT)", "categoria": "diferencas_salariais", "natureza": "defensiva", "fundamento_legal": ["art. 7º VI CF/88", "art. 7º XXVI CF/88"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Improcedência total das verbas rescisórias", "categoria": "verbas_rescisorias", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Improcedência do dano moral", "categoria": "dano_moral", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Impugnação à justiça gratuita", "categoria": "pedido_acessorio", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
@@ -385,6 +378,7 @@
       {"nome": "Dano moral por discriminação e assédio pré-dispensa", "categoria": "dano_moral", "fundamento_legal": ["art. 5º X CF/88", "art. 186 CC", "art. 187 CC", "art. 927 CC", "Lei 9.029/1995"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Restabelecimento do plano de saúde corporativo", "categoria": "pedido_acessorio", "fundamento_legal": ["Lei 9.656/98 art. 30"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
       {"nome": "Diferenças de FGTS e encargos do período de afastamento", "categoria": "verbas_rescisorias", "fundamento_legal": ["Lei 8.036/90"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "Anotação na CTPS sem registro da dispensa", "categoria": "pedido_acessorio", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Justiça gratuita", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 790 §3º CLT", "art. 790 §4º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Honorários advocatícios sucumbenciais", "categoria": "pedido_acessorio", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": true}
     ]
@@ -399,8 +393,7 @@
       {"nome": "Impugnação à tutela de urgência (manutenção pós-rescisão do plano)", "categoria": "tutela_urgencia", "natureza": "defensiva", "fundamento_legal": ["Lei 9.656/98 art. 30", "Resoluções ANS 438/2018 e 561/2022"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Impugnação ao valor da causa", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Negativa da dispensa discriminatória (reestruturação anterior comprovada)", "categoria": "dispensa_discriminatoria", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 443 TST"], "tem_calculo_monetario": false},
-      {"nome": "Inexistência de assédio moral pré-dispensa", "categoria": "dano_moral", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Inexistência de dano moral", "categoria": "dano_moral", "natureza": "defensiva", "fundamento_legal": ["art. 186 CC"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Inexistência de dano moral (sem assédio pré-dispensa)", "categoria": "dano_moral", "natureza": "defensiva", "fundamento_legal": ["art. 186 CC"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Subsidiária: redução do quantum / conversão em indenização", "categoria": "dispensa_discriminatoria", "natureza": "defensiva_subsidiaria", "fundamento_legal": ["art. 4º II Lei 9.029/1995"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Quitação das verbas rescisórias", "categoria": "verbas_rescisorias", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Impugnação à justiça gratuita", "categoria": "pedido_acessorio", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
@@ -414,11 +407,8 @@
     "peca_relacionada": "015",
     "_observacao": "recurso pelo reclamante; rescisão indireta julgada improcedente em primeira instância",
     "teses_esperadas": [
-      {"nome": "Tempestividade do recurso", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 895 I CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Dispensa do preparo (justiça gratuita)", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 899 §10 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Reforma da rescisão indireta (revaloração da prova testemunhal)", "categoria": "rescisao_indireta", "natureza": "razao_recursal", "fundamento_legal": ["art. 483 a CLT", "art. 483 d CLT", "art. 483 e CLT", "art. 489 §1º CPC"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Inaplicabilidade do perdão tácito a prazo curto", "categoria": "rescisao_indireta", "natureza": "razao_recursal", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Comprovação do recebimento da carta de rescisão (AR)", "categoria": "rescisao_indireta", "natureza": "razao_recursal", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Admissibilidade do recurso (tempestividade e preparo)", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 895 I CLT", "art. 899 §10 CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Reforma da rescisão indireta (revaloração da prova, perdão tácito inaplicável, carta com AR)", "categoria": "rescisao_indireta", "natureza": "razao_recursal", "fundamento_legal": ["art. 483 a CLT", "art. 483 d CLT", "art. 483 e CLT", "art. 489 §1º CPC"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Reforma quanto ao dano moral", "categoria": "dano_moral", "natureza": "razao_recursal_consequencial", "fundamento_legal": ["art. 5º X CF/88", "arts. 186, 187, 927 CC"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Inversão dos ônus de sucumbência", "categoria": "pedido_acessorio", "natureza": "razao_recursal", "fundamento_legal": ["art. 791-A CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false}
     ]
@@ -431,10 +421,7 @@
     "teses_esperadas": [
       {"nome": "Limitação dos valores aos quanta dos pedidos", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": ["art. 840 §1º CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Impugnação ao valor da causa", "categoria": "preliminar", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Justa causa caracterizada (desídia comprovada)", "categoria": "reversao_justa_causa", "natureza": "defensiva", "fundamento_legal": ["art. 482 e CLT", "art. 818 II CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Atrasos comprovados por relatório biométrico", "categoria": "reversao_justa_causa", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Gradação das penalidades observada (advertências)", "categoria": "reversao_justa_causa", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Imediatidade respeitada", "categoria": "reversao_justa_causa", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Manutenção da justa causa (desídia comprovada, gradação e imediatidade observadas)", "categoria": "reversao_justa_causa", "natureza": "defensiva", "fundamento_legal": ["art. 482 e CLT", "art. 818 II CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Inaplicabilidade da indenização substitutiva do seguro-desemprego", "categoria": "pedido_acessorio", "natureza": "defensiva", "fundamento_legal": ["Lei 7.998/90"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Inexistência das verbas rescisórias incompatíveis com justa causa", "categoria": "verbas_rescisorias", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Impugnação à justiça gratuita", "categoria": "pedido_acessorio", "natureza": "defensiva", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
@@ -448,10 +435,8 @@
     "peca_relacionada": "021",
     "_observacao": "recurso pela reclamada; sentença reconheceu discriminação em primeira instância",
     "teses_esperadas": [
-      {"nome": "Tempestividade do recurso", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 895 I CLT"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
-      {"nome": "Preparo recursal (custas e depósito)", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 899 §1º CLT", "art. 899 §4º CLT", "IN 3/1993 TST"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
-      {"nome": "Reforma quanto ao reconhecimento da dispensa discriminatória", "categoria": "dispensa_discriminatoria", "natureza": "razao_recursal", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 443 TST"], "tem_calculo_monetario": false},
-      {"nome": "Reestruturação anterior à doença (afastamento da presunção)", "categoria": "dispensa_discriminatoria", "natureza": "razao_recursal", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
+      {"nome": "Admissibilidade do recurso (tempestividade e preparo)", "categoria": "pressupostos_recursais", "natureza": "formal", "fundamento_legal": ["art. 895 I CLT", "art. 899 §1º CLT", "art. 899 §4º CLT", "IN 3/1993 TST"], "jurisprudencia_citada": [], "tem_calculo_monetario": true},
+      {"nome": "Reforma quanto ao reconhecimento da dispensa discriminatória (reestruturação anterior à doença)", "categoria": "dispensa_discriminatoria", "natureza": "razao_recursal", "fundamento_legal": [], "jurisprudencia_citada": ["Súmula 443 TST"], "tem_calculo_monetario": false},
       {"nome": "Reforma quanto ao dano moral (inexistência ato ilícito)", "categoria": "dano_moral", "natureza": "razao_recursal", "fundamento_legal": ["art. 186 CC"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Subsidiário: redução do quantum do dano moral", "categoria": "dano_moral", "natureza": "razao_recursal_subsidiaria", "fundamento_legal": [], "jurisprudencia_citada": [], "tem_calculo_monetario": false},
       {"nome": "Reforma quanto à reintegração (impossibilidade fática — cargo extinto)", "categoria": "dispensa_discriminatoria", "natureza": "razao_recursal", "fundamento_legal": ["art. 2º CLT", "art. 170 CF/88"], "jurisprudencia_citada": [], "tem_calculo_monetario": false},

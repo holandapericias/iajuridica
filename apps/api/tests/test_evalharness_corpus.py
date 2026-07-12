@@ -65,9 +65,11 @@ def test_root_padrao_tambem_encontra_o_corpus_real() -> None:
     assert len(pieces) == 25
 
 
-def test_gabarito_001_tem_11_teses(real_synthetic_root: Path) -> None:
+def test_gabarito_001_tem_10_teses(real_synthetic_root: Path) -> None:
+    # 10 teses sob o critério do ADR-005 (individuação por pedido): juros e
+    # correção saíram do gabarito por serem pedido implícito (art. 322 §1º CPC).
     gabaritos = load_gabaritos(real_synthetic_root / "gabaritos.json")
-    assert len(gabaritos["001"].teses) == 11
+    assert len(gabaritos["001"].teses) == 10
 
 
 def test_gabaritos_005_e_025_tem_teses_vazio_e_decisoes_brutas(real_synthetic_root: Path) -> None:
